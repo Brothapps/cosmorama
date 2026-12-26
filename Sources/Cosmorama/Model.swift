@@ -38,6 +38,8 @@ import SwiftUI
     @Published var pilot: Bool { didSet { store.set(pilot, forKey: "pilot"); awake(); if pilot && !oldValue { pulse() } } }
     @Published var quiet: Int { didSet { store.set(quiet, forKey: "quiet"); memo.clear(); readAt = [:]; pulse() } }
     @Published private(set) var agents: [Agent] = []
+    /// Whether agents and processes have been looked for at least once
+    @Published private(set) var looked = false
     @Published private(set) var visited: Set<String> = []
     @Published private(set) var lastPulse: Date?
     @Published private(set) var pulsing = false
@@ -94,8 +96,11 @@ import SwiftUI
 
     // ── Looking ──
     func look() {
-        let f = processes; let r = roots, m = minutes, ag = agents, eye = watched ? disk : nil; var a = activity
-        Task { let (w, b, h) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, Health?) in let ps = f(); a.note(ps); return (a.workers(ps, roots: r, minutes: m, agents: ag), a, eye.map(Health.read)) }.value; if let h { see(h) }
+        let f = processes; let r = roots, m = minutes, ag = agents, d = disk; var a = activity
+        Task { see(await Task.detached(priority: .utility) { Health.read(d) }.value) }
+        Task { let (w, b, h) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, [Agent]) in let ps = f(), live = Agents.live(ps); a.note(ps); return (a.workers(ps, roots: r, minutes: m, agents: ag.isEmpty ? live : ag), a, live) }.value
+            // The full look at the disk can take minutes: agents do not wait for it
+            if lastScan == nil || scanning, agents != h { agents = h }; if !looked { looked = true }
             activity = b; if workers != w { workers = w }; forcing = forcing.filter { i in w.contains { $0.root == i } }
             if autoProcs || pilot { for x in w where x.gate == .ready && (asked[x.root].map { Date().timeIntervalSince($0) > 600 } ?? true) { asked[x.root] = Date(); stop(x, by: pilot ? .pilot : .days) } } }
     }

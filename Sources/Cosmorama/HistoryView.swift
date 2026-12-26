@@ -2,6 +2,20 @@ import SwiftUI
 
 private let green = Color(red: 0.20, green: 0.76, blue: 0.44), amber = Color(red: 1, green: 0.72, blue: 0.20), soft = Color.white.opacity(0.62), ca = Locale(identifier: "ca")
 
+/// The disk and the memory of the Mac right now. Always in sight.
+struct Gauges: View {
+    @ObservedObject var m: Model
+    var body: some View {
+        let h = m.health
+        VStack(alignment: .leading, spacing: 6) {
+            gauge("Disc", h.map { "\(room($0.diskFree)) lliures de \(size($0.diskTotal))" }, h.map { 1 - Double($0.diskFree) / Double(max(1, $0.diskTotal)) })
+            gauge("Memòria RAM", h.map { "\(ram($0.ramUsed)) de \(ram($0.ramTotal)), \($0.strain)" }, h.map { Double($0.ramUsed) / Double(max(1, $0.ramTotal)) })
+        }
+    }
+    private func gauge(_ t: String, _ s: String?, _ v: Double?) -> some View { let f = min(1, max(0, v ?? 0)); return VStack(alignment: .leading, spacing: 4) { HStack { Text(t).font(.system(size: 12.5, weight: .semibold)); Spacer(); Text(s ?? "…").font(.system(size: 12).monospacedDigit()).foregroundStyle(soft) }
+        GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(.white.opacity(0.10)); Capsule().fill(f > 0.9 ? amber : green).frame(width: v == nil ? 0 : max(4, g.size.width * f)) } }.frame(height: 5) } }
+}
+
 struct History: View {
     @ObservedObject var m: Model
     private func since(_ days: Int) -> Int64 { let from = Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: Date()))!; return m.rounds.reduce(0) { $0 + ($1.by == .pilot && !$1.memory && $1.date >= from ? $1.freed : 0) } }
@@ -9,9 +23,7 @@ struct History: View {
     var body: some View {
         let l = Array(m.rounds.suffix(200).reversed())
         LazyVStack(alignment: .leading, spacing: 6) {
-            Text("Ara mateix").font(.system(size: 14, weight: .bold)).padding(.top, 6)
-            if let h = m.health { gauge("Disc", "\(room(h.diskFree)) lliures de \(size(h.diskTotal))", 1 - Double(h.diskFree) / Double(max(1, h.diskTotal))); gauge("Memòria RAM", "\(ram(h.ramUsed)) de \(ram(h.ramTotal)), \(h.strain)", Double(h.ramUsed) / Double(max(1, h.ramTotal))) }
-            Text("Què ha alliberat el pilot").font(.system(size: 14, weight: .bold)).padding(.top, 12)
+            Text("Què ha alliberat el pilot").font(.system(size: 14, weight: .bold)).padding(.top, 6)
             HStack(spacing: 0) { total("Avui", since(0)); total("7 dies", since(6)); total("30 dies", since(29)) }
             if l.isEmpty { Text("Encara no s'ha netejat res. Cada neteja sortirà aquí, amb què ha tret i com ha quedat el Mac.").font(.system(size: 12.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true).padding(.top, 12) }
             ForEach(Array(l.enumerated()), id: \.element.id) { i, r in
@@ -22,8 +34,6 @@ struct History: View {
         }.padding(.horizontal, 8).frame(maxWidth: .infinity, alignment: .leading)
     }
     private func total(_ t: String, _ n: Int64) -> some View { VStack(alignment: .leading, spacing: 1) { Text(n == 0 ? "0" : size(n)).font(.system(size: 17, weight: .bold).monospacedDigit()); Text(t).font(.system(size: 11.5)).foregroundStyle(soft) }.frame(maxWidth: .infinity, alignment: .leading) }
-    private func gauge(_ t: String, _ s: String, _ v: Double) -> some View { let f = min(1, max(0, v)); return VStack(alignment: .leading, spacing: 4) { HStack { Text(t).font(.system(size: 12.5, weight: .semibold)); Spacer(); Text(s).font(.system(size: 12).monospacedDigit()).foregroundStyle(soft) }
-        GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(.white.opacity(0.10)); Capsule().fill(f > 0.9 ? amber : green).frame(width: max(4, g.size.width * f)) } }.frame(height: 5) }.padding(.vertical, 2) }
 }
 
 /// One clean-up. The state of the Mac is always in sight; the list of what went opens with a click.

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// `Cosmorama --selftest <empty folder>`: builds a pretend workspace in there and cleans it with real clicks. Only sees processes it started itself.
 @MainActor final class SelfTest {
@@ -60,7 +61,10 @@ import AppKit
         put(full(S + "/666/scratchpad/ningú.txt")); fill(full(S + "/666/scratchpad/b.bin"), 1500); old(S + "/666", 90); try? fm.removeItem(atPath: home + "/.claude/projects/x/s-ara.jsonl"); session("s-ara", "444", cwd: w + "/meu", hours: 0)
         let repo = S + "/222/scratchpad/copia"; _ = sh(A, "worktree", "add", "-q", "-b", "agent-fora", repo); old(S + "/222", 90)
         let e1 = Eas.folder + "/" + UUID().uuidString, e2 = Eas.folder + "/" + UUID().uuidString, e3 = Eas.folder + "/" + UUID().uuidString; for (e, n) in [(e1, "acabat"), (e2, "desconegut"), (e3, "acabat")] { put(full(e + "/build/package.json"), "{\"name\":\"\(n)\"}"); fill(full(e + "/build/x.bin"), 1400); old(e, e == e3 ? 0 : 5) }
-        m.add(w); await rescan(); await wait(1.5); snap(win, "p1-abans")
+        let fresh = Model(store: UserDefaults(suiteName: Self.suite + ".nou")!, support: URL(fileURLWithPath: root + "/support-nou")), early = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 420), styleMask: .borderless, backing: .buffered, defer: false)
+        early.isReleasedWhenClosed = false; early.level = win.level; early.backgroundColor = .black; early.contentView = NSHostingView(rootView: Processes(m: fresh).preferredColorScheme(.dark)); check(!fresh.looked, "before looking it says that it is looking"); let v = early.contentView!; v.layoutSubtreeIfNeeded(); if let b = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: b); try? b.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: root + "/p0-buscant.png")) }
+        var spins = 0; while !fresh.looked && spins < 600 { await wait(0.05); spins += 1 }; check(fresh.lastScan == nil && fresh.agents.contains { $0.name == "Prova s-viva" }, "agents show before the disk has been looked at"); early.close()
+        m.add(w); await rescan(); await wait(1.5); snap(win, "p1-abans"); check(m.health != nil && (Spots.at["gauges"]?.height ?? 0) > 40, "disk and memory are always in sight")
         func g(_ p: String) -> Gate? { m.projects.flatMap(\.items).first { $0.path == p }?.gate }
         check(m.agents.map(\.name) == ["Prova s-viva"], "sees the open session, not the closed ones"); check(m.visited == Set(["viu", "acabat", "arbres", "meu"].map { w + "/" + $0 }), "knows where agents have worked")
         check(g(S + "/111") == .no("La sessió continua oberta") || g(S + "/111")?.allowed == false, "an open session's folder is untouchable"); check(g(S + "/222") == .ready && g(S + "/333") == .ask("Sencera, marxa sola al cap de 3 dies"), "closed: whole after three days, before only by hand"); check(g(S + "/444") == .ask("La sessió s'acaba de tancar"), "just closed: waits"); check(g(S + "/555")?.allowed == false, "work outside the workspaces is not looked at"); check(g(S + "/666") == .ask("No se sap de quina sessió és"), "unknown owner: only by hand")
@@ -83,7 +87,7 @@ import AppKit
     func run() { Task { @MainActor in
         let m = d.model!, win = d.window!, watch = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in print("FAIL took the focus") }; defer { _ = watch }
         guard fm.fileExists(atPath: root), !fm.fileExists(atPath: w), root.contains("cosmo-") else { print("Give me a new folder named cosmo-…"); exit(1) }
-        UserDefaults.standard.removePersistentDomain(forName: Self.suite); await wait(0.8); if args.contains("pilot") { await pilot(m, win); UserDefaults.standard.removePersistentDomain(forName: Self.suite); exit(0) }; check(m.roots.isEmpty, "starts by asking for a folder"); snap(win, "0-inici")
+        win.setContentSize(NSSize(width: 1180, height: 860)); UserDefaults.standard.removePersistentDomain(forName: Self.suite); await wait(0.8); if args.contains("pilot") { await pilot(m, win); UserDefaults.standard.removePersistentDomain(forName: Self.suite); exit(0) }; check(m.roots.isEmpty, "starts by asking for a folder"); snap(win, "0-inici")
         node("vell"); node("nou", 2000, days: 0); node("obert", 2500); node("sense-lock", 900, lock: false); node("no ignorat", 700, ignore: "res\n"); node("ñ d'accents", 1500); node("tancat", 1200)
         put("a git/package.json", "{}"); put("a git/package-lock.json"); fill("a git/node_modules/a.js", 600); git("a git", "."); age("a git", 30)
         put("android/android/build.gradle"); put("android/android/settings.gradle"); fill("android/android/app/build/outputs/app.apk", 800); put("android/android/app/build.gradle"); fill("android/android/build/x.bin", 1100); age("android", 40)

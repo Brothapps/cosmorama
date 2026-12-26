@@ -49,7 +49,7 @@ struct MainView: View {
     var body: some View {
         HStack(spacing: 0) {
             SceneBox(view: scene).overlay(alignment: .bottom) { if !m.roots.isEmpty { Text("Més gran i més vermell = més espai per recuperar. Apagat = no es toca ara.").font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.6)).padding(.bottom, 10).allowsHitTesting(false) } }.spot("scene")
-            Group { if m.roots.isEmpty { welcome } else { side } }.frame(width: 380).frame(maxHeight: .infinity).background(Color(red: 0.055, green: 0.058, blue: 0.095))
+            VStack(spacing: 0) { Group { if m.roots.isEmpty { welcome } else { side } }.frame(maxHeight: .infinity); Divider().overlay(.white.opacity(0.12)); Gauges(m: m).padding(.horizontal, 20).padding(.top, 11).padding(.bottom, 14).spot("gauges") }.frame(width: 380).frame(maxHeight: .infinity).background(Color(red: 0.055, green: 0.058, blue: 0.095))
         }.preferredColorScheme(.dark)
     }
     private var welcome: some View {
@@ -123,18 +123,21 @@ struct Sounds: View {
     }
 }
 
+struct Loading: View { let t: String
+    var body: some View { HStack(spacing: 11) { ProgressView().controlSize(.small).frame(width: 30, height: 30); VStack(alignment: .leading, spacing: 1) { Text(t).font(.system(size: 13, weight: .semibold)); Text("Pot trigar una estona si el Mac va molt carregat.").font(.system(size: 11.5)).foregroundStyle(soft) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) } }
+
 struct Processes: View {
     @ObservedObject var m: Model
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Agents").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 6)
-            if m.agents.isEmpty { Text("Cap agent obert.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
+            if !m.looked { Loading(t: "Buscant els agents oberts…") } else if m.agents.isEmpty { Text("Cap agent obert.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
             ForEach(m.agents) { a in HStack(spacing: 10) {
                 Image(systemName: a.codex ? "chevron.left.forwardslash.chevron.right" : "sparkle").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background((a.asks ? amber : a.busy ? green : Color.white.opacity(0.14)).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) { Text(a.name).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text((Agents.project(a.cwd, m.roots).map { ($0 as NSString).lastPathComponent } ?? (a.cwd as NSString).abbreviatingWithTildeInPath) + (a.asks ? ", et necessita" : a.busy ? ", treballant" : ", esperant")).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) }
             Sounds(b: m.bell)
             Text("Processos").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
-            if m.workers.isEmpty { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
+            if !m.looked { Loading(t: "Buscant processos en marxa…") } else if m.workers.isEmpty { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
             ForEach(m.workers) { w in HStack(spacing: 10) {
                 Image(systemName: w.tool.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Heat.color(Int64(w.memory) * 4).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) { Text(w.tool.label + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text("\(size(Int64(w.memory))) de memòria. " + (w.gate.why ?? "Oblidat fa \(Int(w.idle / 60)) min")).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
@@ -170,7 +173,7 @@ struct BarSummary: View {
     @ObservedObject var m: Model
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) { Text(size(m.total)).font(.system(size: 30, weight: .bold).monospacedDigit()); Text("per recuperar").font(.system(size: 13)).foregroundStyle(soft); Spacer(); if m.free > 0 { Text("\(size(m.free)) lliures").font(.system(size: 12)).foregroundStyle(soft) } }
+            HStack(alignment: .firstTextBaseline) { Text(size(m.total)).font(.system(size: 30, weight: .bold).monospacedDigit()); Text("per recuperar").font(.system(size: 13)).foregroundStyle(soft); Spacer() }; Gauges(m: m)
             let l = Array(m.shown.prefix(5)), top = l.first.map(m.bytes) ?? 1
             ForEach(l) { p in HStack(spacing: 8) { Text(p.name).font(.system(size: 12.5)).lineLimit(1).frame(width: 122, alignment: .leading); GeometryReader { g in Capsule().fill(Heat.color(m.bytes(p))).frame(width: max(4, g.size.width * CGFloat(Double(m.bytes(p)) / Double(max(1, top)))), height: 7).frame(maxHeight: .infinity) }.opacity(m.ready(p).isEmpty ? 0.38 : 1); Text(size(m.bytes(p))).font(.system(size: 12).monospacedDigit()).foregroundStyle(soft).frame(width: 62, alignment: .trailing) }.frame(height: 16) }
             if !m.roots.isEmpty { CleanButton(m: m, prefix: "bar-") }
