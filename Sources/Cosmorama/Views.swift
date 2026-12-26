@@ -11,7 +11,7 @@ struct Big: View {
     var body: some View { Button(action: a) { HStack(spacing: 8) { Image(systemName: i).font(.system(size: 13, weight: .semibold)); Text(t).font(.system(size: 14.5, weight: .semibold)).lineLimit(1) }.foregroundStyle(.white).shadow(color: .black.opacity(0.35), radius: 1, y: 0.5).frame(maxWidth: .infinity).frame(height: 42).background(c.opacity(h ? 1 : 0.88), in: RoundedRectangle(cornerRadius: 11, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.plain).opacity(on ? 1 : 0.4).onHover { h = $0 } }
 }
 struct Small: View { let t: String, a: () -> Void; init(_ t: String, _ a: @escaping () -> Void) { self.t = t; self.a = a }
-    var body: some View { Button(action: a) { Text(t).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 11).frame(height: 26).background(.white.opacity(0.14), in: Capsule()).contentShape(Rectangle()) }.buttonStyle(.plain) } }
+    var body: some View { Button(action: a) { Text(t).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 11).frame(height: 26).background(.white.opacity(0.14), in: Capsule()).contentShape(Rectangle()) }.buttonStyle(.plain) } }
 
 /// Press once to see what it will do, again to do it.
 struct CleanButton: View {
@@ -19,10 +19,10 @@ struct CleanButton: View {
     var body: some View {
         if m.working { HStack(spacing: 9) { ProgressView().controlSize(.small); Text("Comprovant i movent…").font(.system(size: 14, weight: .semibold)) }.frame(maxWidth: .infinity).frame(height: 42) }
         else if !m.held.isEmpty {
-            HStack(spacing: 10) { VStack(alignment: .leading, spacing: 1) { Text("\(size(m.heldBytes)) fora").font(.system(size: 14, weight: .semibold)); if let u = m.undoUntil { HStack(spacing: 3) { Text("S'esborra en"); Text(timerInterval: Date()...max(Date(), u), countsDown: true).monospacedDigit() }.font(.system(size: 11.5)).foregroundStyle(soft) } }; Spacer(); Small("Desfés") { m.undo() }.spot(prefix + "undo"); Small("Esborra ja") { m.finish() }.spot(prefix + "finish") }.padding(.horizontal, 12).frame(height: 48).background(green.opacity(0.22), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            HStack(spacing: 10) { VStack(alignment: .leading, spacing: 1) { Text("\(size(m.heldBytes)) fora").font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8); if let u = m.undoUntil { HStack(spacing: 3) { Text("S'esborra en"); Text(timerInterval: Date()...max(Date(), u), countsDown: true).monospacedDigit() }.font(.system(size: 11.5)).foregroundStyle(soft) } }; Spacer(); Small(L("Desfés")) { m.undo() }.spot(prefix + "undo"); Small(L("Esborra ja")) { m.finish() }.spot(prefix + "finish") }.padding(.horizontal, 12).frame(height: 48).background(green.opacity(0.22), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
         } else if sure {
-            HStack(spacing: 8) { Big("Sí, allibera \(size(m.readyBytes))", "checkmark", Color(red: 0.93, green: 0.30, blue: 0.24)) { sure = false; m.cleanReady() }.spot(prefix + "sure"); Small("No") { sure = false }.spot(prefix + "no") }
-        } else { Big(m.readyBytes > 0 ? "Allibera \(size(m.readyBytes))" : "Res per alliberar ara", "sparkles", green) { sure = true }.disabled(m.readyBytes == 0).spot(prefix + "clean") }
+            HStack(spacing: 8) { Big(L("Sí, allibera \(size(m.readyBytes))"), "checkmark", Color(red: 0.93, green: 0.30, blue: 0.24)) { sure = false; m.cleanReady() }.spot(prefix + "sure"); Small(L("No")) { sure = false }.spot(prefix + "no") }
+        } else { Big(m.readyBytes > 0 ? L("Allibera \(size(m.readyBytes))") : L("Res per alliberar ara"), "sparkles", green) { sure = true }.disabled(m.readyBytes == 0).spot(prefix + "clean") }
     }
 }
 
@@ -30,11 +30,11 @@ struct CleanButton: View {
 struct PilotCard: View {
     @ObservedObject var m: Model; var prefix = "", history: (() -> Void)? = nil
     private var line: String {
-        let n = m.agents.count, who = n == 0 ? "Cap agent obert ara." : n == 1 ? "Vigila 1 agent." : "Vigila \(n) agents."
-        if m.pilot { return who + (m.pilotToday > 0 ? " Avui ha alliberat \(size(m.pilotToday))." : " Ho mira cada minut.") + last }
-        return m.pilotBytes > 0 ? "Cada minut neteja el que deixen els agents. Ara trauria \(size(m.pilotBytes))." : "Cada minut neteja el que deixen els agents."
+        let n = m.agents.count, who = n == 0 ? L("Cap agent obert ara.") : n == 1 ? L("Vigila 1 agent.") : L("Vigila \(n) agents.")
+        if m.pilot { return sentences(who, m.pilotToday > 0 ? L("Avui ha alliberat \(size(m.pilotToday)).") : L("Ho mira cada minut."), last) }
+        return m.pilotBytes > 0 ? L("Cada minut neteja el que deixen els agents. Ara trauria \(size(m.pilotBytes)).") : L("Cada minut neteja el que deixen els agents.")
     }
-    private var last: String { guard let r = m.pilotLast else { return "" }; let t = r.date.formatted((Calendar.current.isDateInToday(r.date) ? Date.FormatStyle.dateTime : .dateTime.day().month()).hour().minute().locale(Locale(identifier: "ca"))); return " Última neteja: \(t), \(r.memory ? "\(ram(r.bytes)) de RAM" : size(r.waiting ? r.bytes : r.freed))." }
+    private var last: String { guard let r = m.pilotLast else { return "" }; let t = r.date.formatted((Calendar.current.isDateInToday(r.date) ? Date.FormatStyle.dateTime : .dateTime.day().month()).hour().minute().locale(tongue)); return r.memory ? L("Última neteja: \(t), \(ram(r.bytes)) de RAM.") : L("Última neteja: \(t), \(size(r.waiting ? r.bytes : r.freed)).") }
     var body: some View {
         HStack(spacing: 11) {
             Image(systemName: "paperplane.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).frame(width: 34, height: 34).background((m.pilot ? green : Color.white.opacity(0.14)), in: Circle()).symbolEffect(.pulse, options: .repeating, isActive: m.pulsing && m.pilot)
@@ -56,18 +56,18 @@ struct MainView: View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer(); Text("On tens els projectes?").font(.system(size: 26, weight: .bold)); Text("Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius.").font(.system(size: 13.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true)
             ForEach(Model.suggestions.prefix(4), id: \.self) { p in Big((p as NSString).abbreviatingWithTildeInPath, "folder.fill", Color(red: 0.24, green: 0.45, blue: 0.95)) { m.add(p) } }
-            Big("Tria una altra carpeta…", "plus", .white.opacity(0.16), choose).spot("choose"); if let s = m.message { Text(s).font(.system(size: 12.5)).foregroundStyle(amber) }; Spacer()
+            Big(L("Tria una altra carpeta…"), "plus", .white.opacity(0.16), choose).spot("choose"); if let s = m.message { Text(s).font(.system(size: 12.5)).foregroundStyle(amber) }; Spacer()
         }.padding(26)
     }
     private var side: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(size(m.total)).font(.system(size: 40, weight: .bold).monospacedDigit()).contentTransition(.numericText())
-                Text(m.scanning ? "Mirant els projectes… \(Int(m.progress * 100)) %" : "en coses que es poden tornar a generar").font(.system(size: 13)).foregroundStyle(soft)
-                Text(m.readyCount == 0 ? "Cap projecte fa \(m.days) dies que no es toca." : "\(size(m.readyBytes)) en \(m.readyCount == 1 ? "1 projecte" : "\(m.readyCount) projectes") que fa \(m.days) dies o més que no toques.").font(.system(size: 13)).foregroundStyle(soft).padding(.bottom, 12)
+                Text(m.scanning ? L("Mirant els projectes… \(Int(m.progress * 100)) %") : L("en coses que es poden tornar a generar")).font(.system(size: 13)).foregroundStyle(soft)
+                Text(m.readyCount == 0 ? L("Cap projecte fa \(m.days) dies que no es toca.") : m.readyCount == 1 ? L("\(size(m.readyBytes)) en 1 projecte que fa \(m.days) dies o més que no toques.") : L("\(size(m.readyBytes)) en \(m.readyCount) projectes que fa \(m.days) dies o més que no toques.")).font(.system(size: 13)).foregroundStyle(soft).padding(.bottom, 12)
                 CleanButton(m: m); PilotCard(m: m, history: { tab = 3 }).padding(.top, 8); if let s = m.message { Text(s).font(.system(size: 12)).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true).padding(.top, 8) }
             }.padding(.horizontal, 18).padding(.top, 22).padding(.bottom, 14)
-            HStack(spacing: 4) { ForEach([(0, "Projectes"), (1, "Agents"), (3, "Historial"), (2, "Regles")], id: \.0) { i, t in Button { tab = i } label: { Text(i == 1 && m.idleMemory > 0 ? "\(t) •" : t).font(.system(size: 13, weight: .semibold)).foregroundStyle(tab == i ? .white : soft).frame(maxWidth: .infinity).frame(height: 30).background(tab == i ? Color.white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.plain).spot("tab\(i)") } }.padding(3).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.horizontal, 18).padding(.bottom, 8)
+            HStack(spacing: 4) { ForEach([(0, L("Projectes")), (1, L("Agents")), (3, L("Historial")), (2, L("Regles"))], id: \.0) { i, t in Button { tab = i } label: { Text(i == 1 && m.idleMemory > 0 ? "\(t) •" : t).font(.system(size: 13, weight: .semibold)).foregroundStyle(tab == i ? .white : soft).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).frame(height: 30).background(tab == i ? Color.white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.plain).spot("tab\(i)") } }.padding(3).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.horizontal, 18).padding(.bottom, 8)
             ScrollViewReader { r in ScrollView { Group { if tab == 0 { list } else if tab == 1 { Processes(m: m) } else if tab == 3 { History(m: m) } else { Rules(m: m, choose: choose) } }.padding(.horizontal, 12).padding(.bottom, 16) }.onChange(of: m.selected) { _, s in if let s { tab = 0; withAnimation { r.scrollTo(s, anchor: .center) } } } }
         }
     }
@@ -83,7 +83,7 @@ struct Row: View {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 7) { Text(p.name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1); if case .no = h { Image(systemName: m.locked.contains(p.path) ? "lock.fill" : "bolt.fill").font(.system(size: 9.5)).foregroundStyle(soft) }; Spacer(); Text(size(b)).font(.system(size: 13.5, weight: .semibold).monospacedDigit()) }
                     GeometryReader { g in Capsule().fill(Heat.color(b)).frame(width: max(4, g.size.width * CGFloat(Double(b) / Double(max(1, top))))) }.frame(height: 5).opacity(ready ? 1 : 0.38)
-                    Text(h.why ?? (p.isClones ? "Còpies que el navegador deixa en tancar-se malament" : p.path == Scratch.folder ? "Carpetes temporals que cada sessió deixa enrere" : p.path == Eas.folder ? "Còpies temporals dels builds locals" : "Fa \(p.idleDays) dies que no el toques")).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1)
+                    Text(h.why ?? (p.isClones ? L("Còpies que el navegador deixa en tancar-se malament") : p.path == Scratch.folder ? L("Carpetes temporals que cada sessió deixa enrere") : p.path == Eas.folder ? L("Còpies temporals dels builds locals") : L("Fa \(p.idleDays) dies que no el toques"))).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).spot("row-" + p.name)
             if open {
@@ -92,16 +92,16 @@ struct Row: View {
                 ForEach(all.prefix(60)) { i in let ok = free.contains(i.path)
                     Button { sure = false; if picked.contains(i.path) { picked.remove(i.path) } else { picked.insert(i.path) } } label: { line(i, ok) }.buttonStyle(.plain).disabled(!ok).spot("item-" + i.path)
                 }
-                if all.count > 60 { Text("I \(all.count - 60) més petites.").font(.system(size: 11)).foregroundStyle(soft) }
+                if all.count > 60 { Text(all.count == 61 ? L("I 1 més petita.") : L("I \(all.count - 60) més petites.")).font(.system(size: 11)).foregroundStyle(soft) }
                 HStack(spacing: 8) {
-                    if !can.isEmpty { if sure && !mine.isEmpty { Small("Sí, allibera \(size(mine.reduce(0) { $0 + $1.bytes }))") { sure = false; m.clean(p, only: Set(mine.map(\.path))); picked = [] }.spot("rowsure-" + p.name); Small("No") { sure = false } } else if mine.isEmpty { Text("Tria què vols alliberar").font(.system(size: 12)).foregroundStyle(soft).frame(height: 26) } else { Small("Allibera \(size(mine.reduce(0) { $0 + $1.bytes }))") { sure = true }.spot("rowclean-" + p.name) } }
-                    Spacer(); Small(m.locked.contains(p.path) ? "Permet tocar-lo" : "No tocar mai") { if m.locked.contains(p.path) { m.locked.remove(p.path) } else { m.locked.insert(p.path) } }.spot("lock-" + p.name) }.padding(.top, 3)
+                    if !can.isEmpty { if sure && !mine.isEmpty { Small(L("Sí, allibera \(size(mine.reduce(0) { $0 + $1.bytes }))")) { sure = false; m.clean(p, only: Set(mine.map(\.path))); picked = [] }.spot("rowsure-" + p.name); Small(L("No")) { sure = false } } else if mine.isEmpty { Text("Tria què vols alliberar").font(.system(size: 12)).foregroundStyle(soft).frame(height: 26) } else { Small(L("Allibera \(size(mine.reduce(0) { $0 + $1.bytes }))")) { sure = true }.spot("rowclean-" + p.name) } }
+                    Spacer(); Small(m.locked.contains(p.path) ? L("Permet tocar-lo") : L("No tocar mai")) { if m.locked.contains(p.path) { m.locked.remove(p.path) } else { m.locked.insert(p.path) } }.spot("lock-" + p.name) }.padding(.top, 3)
             }
         }.padding(.horizontal, 9).padding(.vertical, 8).background(.white.opacity(open ? 0.09 : hover ? 0.05 : 0), in: RoundedRectangle(cornerRadius: 9, style: .continuous)).onHover { hover = $0 }
     }
     private func box(_ on: Bool, _ off: String = "square") -> some View { Image(systemName: on ? "checkmark.square.fill" : off).font(.system(size: 15)).foregroundStyle(on || off != "square" ? green : soft).frame(width: 18) }
     private func line(_ i: Item, _ ok: Bool) -> some View {
-        let shared = i.apparent > i.bytes * 2 && i.apparent > 50_000_000 && i.kind != .scratch && i.kind != .worktree, note = i.gate.why ?? (shared ? "Sembla que ocupi \(size(i.apparent)), però ho comparteix" : (i.kind.remake.hasPrefix("era ") || i.kind.remake.hasPrefix("tot ") ? i.kind.remake.prefix(1).uppercased() + i.kind.remake.dropFirst() : "Es recupera: \(i.kind.remake)"))
+        let shared = i.apparent > i.bytes * 2 && i.apparent > 50_000_000 && i.kind != .scratch && i.kind != .worktree, note = i.gate.why ?? (shared ? L("Sembla que ocupi \(size(i.apparent)), però ho comparteix") : i.kind.remake)
         return HStack(alignment: .top, spacing: 8) { if ok { box(picked.contains(i.path)) } else { Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(soft.opacity(0.6)).frame(width: 18, height: 18) }
             VStack(alignment: .leading, spacing: 1) { HStack { Text(i.title ?? (p.isClones ? (i.path as NSString).lastPathComponent : String(i.path.dropFirst(p.path.count + 1)))).lineLimit(1).truncationMode(i.title == nil ? .head : .tail); Spacer(); Text(size(i.bytes)).monospacedDigit() }.font(.system(size: 12)); Text(note).font(.system(size: 11)).foregroundStyle(i.gate == .ready ? soft : amber).lineLimit(1) }
         }.padding(.vertical, 3).contentShape(Rectangle())
@@ -128,20 +128,21 @@ struct Loading: View { let t: String
 
 struct Processes: View {
     @ObservedObject var m: Model
+    private func state(_ a: Agent) -> String { let p = Agents.project(a.cwd, m.roots).map { ($0 as NSString).lastPathComponent } ?? (a.cwd as NSString).abbreviatingWithTildeInPath; return a.asks ? L("\(p), et necessita") : a.busy ? L("\(p), treballant") : L("\(p), esperant") }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Agents").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 6)
-            if !m.looked { Loading(t: "Buscant els agents oberts…") } else if m.agents.isEmpty { Text("Cap agent obert.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
+            if !m.looked { Loading(t: L("Buscant els agents oberts…")) } else if m.agents.isEmpty { Text("Cap agent obert.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
             ForEach(m.agents) { a in HStack(spacing: 10) {
                 Image(systemName: a.codex ? "chevron.left.forwardslash.chevron.right" : "sparkle").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background((a.asks ? amber : a.busy ? green : Color.white.opacity(0.14)).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) { Text(a.name).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text((Agents.project(a.cwd, m.roots).map { ($0 as NSString).lastPathComponent } ?? (a.cwd as NSString).abbreviatingWithTildeInPath) + (a.asks ? ", et necessita" : a.busy ? ", treballant" : ", esperant")).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) }
+                VStack(alignment: .leading, spacing: 1) { Text(a.name).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(state(a)).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) }
             Sounds(b: m.bell)
             Text("Processos").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
-            if !m.looked { Loading(t: "Buscant processos en marxa…") } else if m.workers.isEmpty { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
+            if !m.looked { Loading(t: L("Buscant processos en marxa…")) } else if m.workers.isEmpty { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
             ForEach(m.workers) { w in HStack(spacing: 10) {
                 Image(systemName: w.tool.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Heat.color(Int64(w.memory) * 4).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) { Text(w.tool.label + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text("\(size(Int64(w.memory))) de memòria. " + (w.gate.why ?? "Oblidat fa \(Int(w.idle / 60)) min")).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
-                Spacer(); if w.gate.allowed { Small(m.forcing.contains(w.root) ? "Força" : "Atura") { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8) }
+                VStack(alignment: .leading, spacing: 1) { Text(w.tool.label + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(sentences(L("\(size(Int64(w.memory))) de memòria."), w.gate.why ?? L("Oblidat fa \(Int(w.idle / 60)) min"))).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
+                Spacer(); if w.gate.allowed { Small(m.forcing.contains(w.root) ? L("Força") : L("Atura")) { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8) }
             Text("El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat.").font(.system(size: 11.5)).foregroundStyle(soft).padding(8).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -153,18 +154,18 @@ struct Rules: View {
     private func toggle(_ t: String, _ s: String, _ b: Binding<Bool>, _ n: String) -> some View { HStack { VStack(alignment: .leading, spacing: 1) { Text(t).font(.system(size: 13, weight: .medium)); Text(s).font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true) }; Spacer(); Toggle(t, isOn: b).labelsHidden().toggleStyle(.switch).controlSize(.small).tint(green).spot(n) } }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            head("Pilot automàtic"); Text("Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes.").font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true)
-            HStack { Text("Espera des de l'últim canvi").font(.system(size: 13)); Spacer(); Picker("Espera", selection: $m.quiet) { ForEach([15, 60, 180, 720, 1440], id: \.self) { Text($0 < 60 ? "\($0) min" : "\($0 / 60) h").tag($0) } }.labelsHidden().fixedSize() }
-            head("Neteja sola")
-            toggle("Allibera espai", m.readyBytes > 0 ? "Si l'actives, ara trauria \(size(m.readyBytes)). Després, ho mira cada mitja hora." : "Ho mira cada mitja hora mentre l'app és oberta.", $m.autoDisk, "autoDisk"); toggle("Atura processos oblidats", "Metro, servidors, Gradle, Kotlin i Watchman en repòs.", $m.autoProcs, "autoProcs")
-            toggle("Obre en iniciar la sessió", loginError ?? "Només la icona de la barra, sense finestra.", Binding { login } set: { on in do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }; loginError = nil } catch { loginError = "No s'ha pogut canviar: \(error.localizedDescription)" }; login = SMAppService.mainApp.status == .enabled }, "login")
+            head(L("Pilot automàtic")); Text("Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes.").font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true)
+            HStack { Text("Espera des de l'últim canvi").font(.system(size: 13)); Spacer(); Picker("Espera", selection: $m.quiet) { ForEach([15, 60, 180, 720, 1440], id: \.self) { Text($0 < 60 ? L("\($0) min") : L("\($0 / 60) h")).tag($0) } }.labelsHidden().fixedSize() }
+            head(L("Neteja sola"))
+            toggle(L("Allibera espai"), m.readyBytes > 0 ? L("Si l'actives, ara trauria \(size(m.readyBytes)). Després, ho mira cada mitja hora.") : L("Ho mira cada mitja hora mentre l'app és oberta."), $m.autoDisk, "autoDisk"); toggle(L("Atura processos oblidats"), L("Metro, servidors, Gradle, Kotlin i Watchman en repòs."), $m.autoProcs, "autoProcs")
+            toggle(L("Obre en iniciar la sessió"), loginError ?? L("Només la icona de la barra, sense finestra."), Binding { login } set: { on in do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }; loginError = nil } catch { loginError = L("No s'ha pogut canviar: \(error.localizedDescription)") }; login = SMAppService.mainApp.status == .enabled }, "login")
             HStack { Text("Projectes sense tocar des de fa").font(.system(size: 13)); Spacer(); Picker("Dies", selection: $m.days) { ForEach([3, 7, 14, 30, 60], id: \.self) { Text("\($0) dies").tag($0) } }.labelsHidden().fixedSize() }
-            HStack { Text("Processos en repòs des de fa").font(.system(size: 13)); Spacer(); Picker("Minuts", selection: $m.minutes) { ForEach([15, 30, 60, 120, 240], id: \.self) { Text($0 < 60 ? "\($0) min" : "\($0 / 60) h").tag($0) } }.labelsHidden().fixedSize() }
-            head("Carpetes de treball")
-            ForEach(m.roots, id: \.self) { r in HStack { Image(systemName: "folder.fill").foregroundStyle(Color(red: 0.4, green: 0.6, blue: 1)); Text((r as NSString).abbreviatingWithTildeInPath).font(.system(size: 13)).lineLimit(1).truncationMode(.middle); Spacer(); Small("Treu") { m.remove(r) } } }
-            Small("Afegeix una carpeta…", choose)
-            head("Què pot netejar")
-            ForEach(Junk.allCases) { k in toggle(k.label, k.remake.hasPrefix("es ") || k.remake.hasPrefix("el ") ? k.remake.prefix(1).uppercased() + k.remake.dropFirst() : "Es recupera amb \(k.remake)", Binding { !m.off.contains(k) } set: { if $0 { m.off.remove(k) } else { m.off.insert(k) } }, "kind-\(k.rawValue)") }
+            HStack { Text("Processos en repòs des de fa").font(.system(size: 13)); Spacer(); Picker("Minuts", selection: $m.minutes) { ForEach([15, 30, 60, 120, 240], id: \.self) { Text($0 < 60 ? L("\($0) min") : L("\($0 / 60) h")).tag($0) } }.labelsHidden().fixedSize() }
+            head(L("Carpetes de treball"))
+            ForEach(m.roots, id: \.self) { r in HStack { Image(systemName: "folder.fill").foregroundStyle(Color(red: 0.4, green: 0.6, blue: 1)); Text((r as NSString).abbreviatingWithTildeInPath).font(.system(size: 13)).lineLimit(1).truncationMode(.middle); Spacer(); Small(L("Treu")) { m.remove(r) } } }
+            Small(L("Afegeix una carpeta…"), choose)
+            head(L("Què pot netejar"))
+            ForEach(Junk.allCases) { k in toggle(k.label, k.remake, Binding { !m.off.contains(k) } set: { if $0 { m.off.remove(k) } else { m.off.insert(k) } }, "kind-\(k.rawValue)") }
         }.padding(.horizontal, 8)
     }
 }
@@ -179,7 +180,7 @@ struct BarSummary: View {
             if !m.roots.isEmpty { CleanButton(m: m, prefix: "bar-") }
             if let s = m.message { Text(s).font(.system(size: 12)).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true) }
             let idle = m.workers.filter { $0.gate == .ready }
-            HStack { VStack(alignment: .leading, spacing: 1) { Text(idle.isEmpty ? "Cap procés oblidat" : idle.count == 1 ? "1 procés oblidat" : "\(idle.count) processos oblidats").font(.system(size: 13, weight: .medium)); Text(idle.isEmpty ? "\(m.workers.count) en marxa" : "\(size(Int64(m.idleMemory))) de memòria").font(.system(size: 11.5)).foregroundStyle(soft) }; Spacer(); if !idle.isEmpty { Small("Atura'ls") { m.stopIdle() } } }
+            HStack { VStack(alignment: .leading, spacing: 1) { Text(idle.isEmpty ? L("Cap procés oblidat") : idle.count == 1 ? L("1 procés oblidat") : L("\(idle.count) processos oblidats")).font(.system(size: 13, weight: .medium)); Text(idle.isEmpty ? L("\(m.workers.count) en marxa") : L("\(size(Int64(m.idleMemory))) de memòria")).font(.system(size: 11.5)).foregroundStyle(soft) }; Spacer(); if !idle.isEmpty { Small(L("Atura'ls")) { m.stopIdle() } } }
             PilotCard(m: m, prefix: "bar-")
         }.padding(18)
     }

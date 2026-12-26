@@ -6,8 +6,8 @@ struct Bells {
         /// Claude Code writes 'busy', 'shell' (it waits for something it left running), 'idle' and 'waiting' (a permission or a question).
         init(_ status: String?, _ waitingFor: String?) { switch status { case "waiting": self = .asks; case "idle": self = waitingFor == nil ? .idle : .asks; case "shell": self = .background; default: self = waitingFor == nil ? .working : .asks } } }
     enum Ring: String, CaseIterable { case done, asks
-        var label: String { self == .done ? "Quan un agent acaba" : "Quan un agent et necessita" }
-        var note: String { self == .done ? "Ha acabat el torn i espera el que li diguis." : "Demana un permís o et fa una pregunta." }
+        var label: String { self == .done ? L("Quan un agent acaba") : L("Quan un agent et necessita") }
+        var note: String { self == .done ? L("Ha acabat el torn i espera el que li diguis.") : L("Demana un permís o et fa una pregunta.") }
         var usual: String { self == .done ? "Glass" : "Ping" } }
     static let sounds = ["Glass", "Ping", "Hero", "Pop", "Tink", "Purr", "Bottle", "Blow", "Submarine", "Funk", "Frog", "Morse", "Sosumi", "Basso"]
     private struct Seen { var mood: Mood, since: Date, worked: Bool, told: Bool }

@@ -63,7 +63,7 @@ final class Owners: @unchecked Sendable {
 struct Now { let ps: [Proc], agents: [Agent], owners: [String: [Owners.Owner]], roots: [String]
     static func read(_ ps: [Proc], _ o: Owners, _ roots: [String]) -> Now { Now(ps: ps, agents: Agents.live(ps), owners: o.all(), roots: roots) }
     /// Commands are searched for the path too: a script may name a folder without standing in it.
-    func using(_ path: String) -> String? { if let u = Procs.user(of: path, in: ps) { return u }; return ps.first { p in p.id.pid != getpid() && p.args.contains { $0.contains(path) } }.map { "En ús: \($0.name)" } }
+    func using(_ path: String) -> String? { if let u = Procs.user(of: path, in: ps) { return u }; return ps.first { p in p.id.pid != getpid() && p.args.contains { $0.contains(path) } }.map { L("En ús: \($0.name)") } }
     /// Last sign of life of any session in a project
     func last(_ project: String) -> Date { owners.values.joined().filter { Agents.inside(real($0.cwd), project) || Agents.inside($0.cwd, project) }.map(\.last).max() ?? .distantPast }
     /// Projects where some agent has worked these last days
@@ -74,18 +74,18 @@ private func ago(_ d: Date) -> Double { Date().timeIntervalSince(d) }
 enum Git {
     /// Why a working copy cannot be thrown away without losing something. Nil: every commit is in some branch and nothing is unsaved.
     static func pending(_ dir: String) -> String? {
-        var s = stat(); guard lstat(dir + "/.git", &s) == 0 else { return "No s'ha pogut comprovar a git" }; if s.st_mode & S_IFMT == S_IFDIR { return "És un repositori sencer" }
-        let g = Shell.git(dir, "rev-parse", "--absolute-git-dir"), top = Shell.git(dir, "rev-parse", "--show-toplevel"); guard g.0 == 0, top.0 == 0, real(line(top.1)) == real(dir), let main = repo(dir) else { return "No s'ha pogut comprovar a git" }; let gd = line(g.1)
-        for f in ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply"] where access(gd + "/" + f, F_OK) == 0 { return "Hi ha una fusió a mitges" }
-        if let l = try? String(contentsOfFile: gd + "/locked", encoding: .utf8) { let pid = l.range(of: "pid ").flatMap { Int32(l[$0.upperBound...].prefix { $0.isNumber }) }; if pid == nil || Procs.start(of: pid!) != nil { return "Un agent el té reservat" } }
-        let st = Shell.git(dir, "status", "--porcelain", "-z", "--ignored", "--untracked-files=normal"); guard st.0 == 0 else { return "No s'ha pogut comprovar a git" }
+        var s = stat(); guard lstat(dir + "/.git", &s) == 0 else { return L("No s'ha pogut comprovar a git") }; if s.st_mode & S_IFMT == S_IFDIR { return L("És un repositori sencer") }
+        let g = Shell.git(dir, "rev-parse", "--absolute-git-dir"), top = Shell.git(dir, "rev-parse", "--show-toplevel"); guard g.0 == 0, top.0 == 0, real(line(top.1)) == real(dir), let main = repo(dir) else { return L("No s'ha pogut comprovar a git") }; let gd = line(g.1)
+        for f in ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply"] where access(gd + "/" + f, F_OK) == 0 { return L("Hi ha una fusió a mitges") }
+        if let l = try? String(contentsOfFile: gd + "/locked", encoding: .utf8) { let pid = l.range(of: "pid ").flatMap { Int32(l[$0.upperBound...].prefix { $0.isNumber }) }; if pid == nil || Procs.start(of: pid!) != nil { return L("Un agent el té reservat") } }
+        let st = Shell.git(dir, "status", "--porcelain", "-z", "--ignored", "--untracked-files=normal"); guard st.0 == 0 else { return L("No s'ha pogut comprovar a git") }
         for e in st.1.split(separator: "\0") {
-            guard e.hasPrefix("!! ") else { return "Hi ha canvis sense desar a git" }; var f = String(e.dropFirst(3)); if f.hasSuffix("/") { f.removeLast() }; let n = (f as NSString).lastPathComponent
+            guard e.hasPrefix("!! ") else { return L("Hi ha canvis sense desar a git") }; var f = String(e.dropFirst(3)); if f.hasSuffix("/") { f.removeLast() }; let n = (f as NSString).lastPathComponent
             if Junk.names.contains(n) || [".DS_Store", "expo-env.d.ts", "next-env.d.ts", "dist", "coverage"].contains(n) || n.hasSuffix(".tsbuildinfo") || n.hasSuffix(".log") { continue }
             if !Finder.isRealFolder(dir + "/" + f), FileManager.default.contentsEqual(atPath: dir + "/" + f, andPath: main + "/" + f) { continue }      // a copy of the main folder's own
-            return "Hi ha fitxers que no són a git: \(n)"
+            return L("Hi ha fitxers que no són a git: \(n)")
         }
-        let r = Shell.git(dir, "for-each-ref", "--contains", "HEAD", "--count=1", "refs/heads", "refs/remotes", "refs/tags"); return r.0 == 0 && !r.1.isEmpty ? nil : "Hi ha commits que no són a cap branca"
+        let r = Shell.git(dir, "for-each-ref", "--contains", "HEAD", "--count=1", "refs/heads", "refs/remotes", "refs/tags"); return r.0 == 0 && !r.1.isEmpty ? nil : L("Hi ha commits que no són a cap branca")
     }
     static func repo(_ dir: String) -> String? { let c = Shell.git(dir, "rev-parse", "--path-format=absolute", "--git-common-dir"); let p = line(c.1); return c.0 == 0 && p.hasSuffix("/.git") ? String(p.dropLast(5)) : nil }
     private static func line(_ s: String) -> String { s.trimmingCharacters(in: .newlines) }
@@ -101,10 +101,10 @@ enum Trees {
         let fm = FileManager.default; return ([project] + ((try? fm.contentsOfDirectory(atPath: project)) ?? []).filter { !$0.hasPrefix(".") && $0 != "node_modules" }.map { project + "/" + $0 }.filter(Finder.isRealFolder)).flatMap { d in ((try? fm.contentsOfDirectory(atPath: d + "/.claude/worktrees")) ?? []).map { d + mark + $0 } }.filter { Finder.isRealFolder($0) && access($0 + "/.git", F_OK) == 0 }
     }
     static func gate(_ path: String, project: String, quiet: Double, _ now: Now) -> Gate {
-        guard path.contains(mark), Finder.isRealFolder(path) else { return .no("Ha canviat") }
-        if Agents.at(project, now.agents) != nil { return .no("Hi ha un agent al projecte") }; if let u = now.using(path) { return .no(u) }
+        guard path.contains(mark), Finder.isRealFolder(path) else { return .no(L("Ha canviat")) }
+        if Agents.at(project, now.agents) != nil { return .no(L("Hi ha un agent al projecte")) }; if let u = now.using(path) { return .no(u) }
         if let w = Git.pending(path) { return .no(w) }
-        return ago(Finder.look(path).touched) < quiet ? .ask("S'hi ha treballat fa poc") : .ready
+        return ago(Finder.look(path).touched) < quiet ? .ask(L("S'hi ha treballat fa poc")) : .ready
     }
 }
 
@@ -134,30 +134,30 @@ enum Scratch {
     static func owners(_ top: String, _ now: Now) -> [Owners.Owner] { now.owners[top] ?? [] }
     /// The part of the answer that is the same for the whole folder and for anything in it.
     private static func closed(_ top: String, quiet: Double, _ now: Now, touched: Date) -> Gate {
-        guard mine(top), top.hasPrefix(folder + "/") else { return .no("Ha canviat") }; if let u = now.using(top) { return .no(u) }; let o = owners(top, now)
-        if o.contains(where: { x in now.agents.contains { a in !a.codex && (a.session == x.session || a.session.isEmpty && real(a.cwd) == real(x.cwd)) } }) { return .no("La sessió continua oberta") }
-        if o.contains(where: { x in !now.roots.contains { Agents.inside(x.cwd, $0) || Agents.inside(real(x.cwd), $0) } }) { return .no("És d'una feina de fora de les teves carpetes") }
+        guard mine(top), top.hasPrefix(folder + "/") else { return .no(L("Ha canviat")) }; if let u = now.using(top) { return .no(u) }; let o = owners(top, now)
+        if o.contains(where: { x in now.agents.contains { a in !a.codex && (a.session == x.session || a.session.isEmpty && real(a.cwd) == real(x.cwd)) } }) { return .no(L("La sessió continua oberta")) }
+        if o.contains(where: { x in !now.roots.contains { Agents.inside(x.cwd, $0) || Agents.inside(real(x.cwd), $0) } }) { return .no(L("És d'una feina de fora de les teves carpetes")) }
         let last = max(touched, o.map(\.last).max() ?? .distantPast)
-        if o.isEmpty { return ago(last) < 86_400 ? .no("No se sap de quina sessió és") : .ask("No se sap de quina sessió és") }
-        return ago(last) < quiet ? .ask("La sessió s'acaba de tancar") : .ready
+        if o.isEmpty { return ago(last) < 86_400 ? .no(L("No se sap de quina sessió és")) : .ask(L("No se sap de quina sessió és")) }
+        return ago(last) < quiet ? .ask(L("La sessió s'acaba de tancar")) : .ready
     }
     static func gate(_ path: String, _ kind: Junk, quiet: Double, _ now: Now, seen: (parts: [(String, Junk)], gits: [String], touched: Date)? = nil) -> Gate {
         let top = session(of: path), l = seen ?? look(top), g = closed(top, quiet: quiet, now, touched: l.touched); if case .no = g { return g }
         if kind == .scratch {
-            guard path == top else { return .no("Ha canviat") }
+            guard path == top else { return .no(L("Ha canviat")) }
             for d in l.gits { if let w = Git.pending(d) { return .ask(w) } }; if g != .ready { return g }
-            let last = max(l.touched, owners(top, now).map(\.last).max() ?? .distantPast); return ago(last) < whole ? .ask("Sencera, marxa sola al cap de 3 dies") : .ready
+            let last = max(l.touched, owners(top, now).map(\.last).max() ?? .distantPast); return ago(last) < whole ? .ask(L("Sencera, marxa sola al cap de 3 dies")) : .ready
         }
-        guard l.parts.contains(where: { $0.0 == path && $0.1 == kind }) else { return .no("Ha canviat") }; if kind == .chromeProfile || kind == .derived { return g }
+        guard l.parts.contains(where: { $0.0 == path && $0.1 == kind }) else { return .no(L("Ha canviat")) }; if kind == .chromeProfile || kind == .derived { return g }
         switch Finder.gate(path, kind, project: top, product: kind.keepsProducts && cw_measure(path).product) { case .no(let w): return .no(w); case .ask(let w) where kind.keepsProducts: return .ask(w); default: return g }
     }
     /// What was found in closed sessions. Nobody works there any more, so it holds for ten minutes, or until one of the waits ends. Taking anything always looks again.
     final class Memo: @unchecked Sendable { fileprivate var all: [String: (until: Date, items: [Item])] = [:]; func clear() { all = [:] } }
     static func project(_ now: Now, _ sizes: Sizes, quiet: Double, memo: Memo, light: Bool = false) -> Project? {
-        var items: [Item] = [], kept: [String: (until: Date, items: [Item])] = [:]; let f = DateFormatter(); f.locale = Locale(identifier: "ca"); f.dateFormat = "d MMM"
+        var items: [Item] = [], kept: [String: (until: Date, items: [Item])] = [:]; let f = DateFormatter(); f.locale = tongue; f.setLocalizedDateFormatFromTemplate("dMMM")
         for top in sessions() {
             let o = owners(top, now), ended = o.map(\.last).max() ?? .distantPast, pre = closed(top, quiet: quiet, now, touched: .distantPast)
-            let place = o.first.map { Agents.project($0.cwd, now.roots).map { ($0 as NSString).lastPathComponent } ?? ($0.cwd as NSString).lastPathComponent } ?? "Sessió desconeguda"
+            let place = o.first.map { Agents.project($0.cwd, now.roots).map { ($0 as NSString).lastPathComponent } ?? ($0.cwd as NSString).lastPathComponent } ?? L("Sessió desconeguda")
             func one(_ s: CWSize, _ own: Int64, _ g: Gate, _ d: Date) -> Item { Item(path: top, kind: .scratch, bytes: max(0, own), apparent: Int64(s.apparent), gate: g, title: place + ", " + f.string(from: d)) }
             if !pre.allowed { let s = sizes.size(top, touched: ended, busy: true, light: light); if s.bytes >= 1_000_000 { items.append(one(s, Int64(s.bytes), pre, ended)) }; continue }
             if light, let k = memo.all[top], k.until > Date() { kept[top] = k; items += k.items; continue }
@@ -182,13 +182,13 @@ enum Eas {
         for r in roots { for p in Finder.projects(in: r) { if name(p) == n { return p }; for s in (try? fm.contentsOfDirectory(atPath: p)) ?? [] where !s.hasPrefix(".") && s != "node_modules" && name(p + "/" + s) == n { return p } } }; return nil
     }
     static func gate(_ path: String, quiet: Double, _ now: Now) -> Gate {
-        guard (path as NSString).deletingLastPathComponent == folder, UUID(uuidString: (path as NSString).lastPathComponent) != nil, Finder.isRealFolder(path) else { return .no("Ha canviat") }
-        if let u = now.using(path) { return .no(u) }; guard source(path, now.roots) != nil else { return .ask("No se sap de quin projecte és") }
-        if ago(Finder.look(path).touched) < quiet { return .no("Acabat de fer") }; return cw_measure(path).product ? .ask("Hi ha un instal·lador acabat") : .ready
+        guard (path as NSString).deletingLastPathComponent == folder, UUID(uuidString: (path as NSString).lastPathComponent) != nil, Finder.isRealFolder(path) else { return .no(L("Ha canviat")) }
+        if let u = now.using(path) { return .no(u) }; guard source(path, now.roots) != nil else { return .ask(L("No se sap de quin projecte és")) }
+        if ago(Finder.look(path).touched) < quiet { return .no(L("Acabat de fer")) }; return cw_measure(path).product ? .ask(L("Hi ha un instal·lador acabat")) : .ready
     }
     static func project(_ now: Now, _ sizes: Sizes, quiet: Double, light: Bool = false) -> Project? {
         guard Finder.isRealFolder(folder) else { return nil }
-        let i = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { UUID(uuidString: $0) != nil }.map { folder + "/" + $0 }.map { p -> Item in let g = gate(p, quiet: quiet, now), s = sizes.size(p, touched: Finder.look(p).touched, busy: !g.allowed, light: light); return Item(path: p, kind: .easBuild, bytes: Int64(s.bytes), apparent: Int64(s.apparent), gate: g, title: "Build de " + (source(p, now.roots).map { ($0 as NSString).lastPathComponent } ?? "no se sap què")) }
+        let i = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { UUID(uuidString: $0) != nil }.map { folder + "/" + $0 }.map { p -> Item in let g = gate(p, quiet: quiet, now), s = sizes.size(p, touched: Finder.look(p).touched, busy: !g.allowed, light: light); return Item(path: p, kind: .easBuild, bytes: Int64(s.bytes), apparent: Int64(s.apparent), gate: g, title: source(p, now.roots).map { L("Build de \(($0 as NSString).lastPathComponent)") } ?? L("Build de no se sap què")) }
         return i.isEmpty ? nil : Project(path: folder, items: i.sorted { $0.bytes > $1.bytes }, touched: .distantPast, busy: nil)
     }
 }
@@ -198,5 +198,5 @@ enum Pilot {
     static let builds: Set<Junk> = [.androidBuild, .cxx, .gradle, .iosBuild, .swiftBuild, .rust, .dart, .next, .turbo]
     static func wants(_ i: Item, in p: Project) -> Bool { p.isSpecial || i.kind == .worktree || builds.contains(i.kind) || i.path.contains(Trees.mark) }
     /// An ordinary project is free when no agent is in it, no process uses it and it has been quiet for a while.
-    static func free(_ project: String, touched: Date, quiet: Double, _ now: Now) -> String? { if Agents.at(project, now.agents) != nil { return "Hi ha un agent al projecte" }; if let u = Procs.user(of: project, in: now.ps) { return u }; return ago(max(touched, now.last(project))) < quiet ? "S'hi acaba de treballar" : nil }
+    static func free(_ project: String, touched: Date, quiet: Double, _ now: Now) -> String? { if Agents.at(project, now.agents) != nil { return L("Hi ha un agent al projecte") }; if let u = Procs.user(of: project, in: now.ps) { return u }; return ago(max(touched, now.last(project))) < quiet ? L("S'hi acaba de treballar") : nil }
 }

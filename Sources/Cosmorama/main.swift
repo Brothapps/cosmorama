@@ -59,16 +59,16 @@ final class Host<V: View>: NSHostingView<V> { override func acceptsFirstMouse(fo
     func windowDidChangeOcclusionState(_ n: Notification) { watch() }
     func windowWillClose(_ n: Notification) { DispatchQueue.main.async { [weak self] in self?.watch() } }
     @objc func choose() {
-        let o = NSOpenPanel(); o.canChooseDirectories = true; o.canChooseFiles = false; o.prompt = "Tria"; o.message = "Tria la carpeta on tens els projectes"
+        let o = NSOpenPanel(); o.canChooseDirectories = true; o.canChooseFiles = false; o.prompt = L("Tria"); o.message = L("Tria la carpeta on tens els projectes")
         o.beginSheetModal(for: window) { [weak self] r in if r == .OK, let u = o.url { MainActor.assumeIsolated { self?.model.add(u.path) } } }
     }
     @objc func scan() { model.scan() }
     private func menu() {
         let main = NSMenu(); func add(_ t: String, _ it: [NSMenuItem]) { let i = NSMenuItem(), s = NSMenu(title: t); it.forEach(s.addItem); i.submenu = s; main.addItem(i) }
         func mk(_ t: String, _ a: Selector, _ k: String, _ mine: Bool = false) -> NSMenuItem { let i = NSMenuItem(title: t, action: a, keyEquivalent: k); if mine { i.target = self }; return i }
-        add("Cosmorama", [Links.shared.aboutItem, .separator(), mk("Amaga Cosmorama", #selector(NSApplication.hide(_:)), "h"), mk("Surt de Cosmorama", #selector(NSApplication.terminate(_:)), "q")])
-        add("Neteja", [mk("Torna a mirar", #selector(scan), "r", true), mk("Afegeix una carpeta de treball…", #selector(choose), "o", true)])
-        add("Finestra", [mk("Tanca", #selector(NSWindow.performClose(_:)), "w"), mk("Minimitza", #selector(NSWindow.performMiniaturize(_:)), "m")]); add("Ajuda", Links.shared.items); NSApp.mainMenu = main
+        add("Cosmorama", [Links.shared.aboutItem, .separator(), mk(L("Amaga Cosmorama"), #selector(NSApplication.hide(_:)), "h"), mk(L("Surt de Cosmorama"), #selector(NSApplication.terminate(_:)), "q")])
+        add(L("Neteja"), [mk(L("Torna a mirar"), #selector(scan), "r", true), mk(L("Afegeix una carpeta de treball…"), #selector(choose), "o", true)])
+        add(L("Finestra"), [mk(L("Tanca"), #selector(NSWindow.performClose(_:)), "w"), mk(L("Minimitza"), #selector(NSWindow.performMiniaturize(_:)), "m")]); add(L("Ajuda"), Links.shared.items); NSApp.mainMenu = main
     }
 }
 

@@ -49,12 +49,12 @@ final class SceneView: MTKView, MTKViewDelegate {
         let shown = model.shown.prefix(60), now = CACurrentMediaTime(), meal = model.meal, fresh = meal.id != mealSeen; mealSeen = meal.id
         let k = shown.map { "\($0.path)\(model.bytes($0))\(model.hold($0))" }.joined() + "\(bounds.size)\(model.selected ?? "")\(model.agents.map(\.pid))"; if k == key && !fresh { return }; key = k
         let gone = Dictionary(model.held.map { ($0.project, $0.item.bytes) }, uniquingKeysWith: +); var next: [Body] = []
-        for p in shown { let b = model.bytes(p), g = model.hold(p); var dim: Float = 1; switch g { case .no: dim = 0.12; case .ask: dim = 0.3; case .ready: dim = model.ready(p).isEmpty ? 0.35 : 1 }; let note = b >= 1_000_000 ? size(b) : "net"
+        for p in shown { let b = model.bytes(p), g = model.hold(p); var dim: Float = 1; switch g { case .no: dim = 0.12; case .ask: dim = 0.3; case .ready: dim = model.ready(p).isEmpty ? 0.35 : 1 }; let note = b >= 1_000_000 ? size(b) : L("net")
             if var o = bodies.first(where: { $0.id == p.path }) { if fresh && meal.projects.contains(p.path) { o.eat = now; o.back = meal.back; o.was = meal.back ? b : o.bytes; if meal.back { o.parts = Self.parts(b) } } else if o.eat == nil { o.parts = Self.parts(b) }; o.bytes = b; o.goalDim = dim; o.note = note; next.append(o) }
             else { let l = CATextLayer(); l.contentsScale = 2; l.alignmentMode = .center; l.shadowOpacity = 1; l.shadowRadius = 3; l.shadowOffset = .zero; layer?.addSublayer(l)
                 next.append(Body(id: p.path, name: p.name, bytes: b, seed: Float(abs(p.name.utf8.reduce(5381) { ($0 &* 33) &+ Int($1) }) % 997) / 997, goal: holeAt, goalR: 1, pos: holeAt, r: 0, dim: 0, goalDim: dim, note: note, parts: Self.parts(b), eat: nil, back: false, label: l)) } }
         // A project left with nothing stays until its last leftovers have been swallowed
-        for var o in bodies where !next.contains(where: { $0.id == o.id }) { if fresh && meal.projects.contains(o.id) && !meal.back { o.eat = now; o.back = false; o.was = o.bytes }; if o.eat != nil { o.bytes = 0; o.note = "net"; o.goalDim = 0.35; next.append(o) } else { o.label.removeFromSuperlayer(); o.ship?.removeFromSuperlayer() } }
+        for var o in bodies where !next.contains(where: { $0.id == o.id }) { if fresh && meal.projects.contains(o.id) && !meal.back { o.eat = now; o.back = false; o.was = o.bytes }; if o.eat != nil { o.bytes = 0; o.note = L("net"); o.goalDim = 0.35; next.append(o) } else { o.label.removeFromSuperlayer(); o.ship?.removeFromSuperlayer() } }
         _ = gone; bodies = next; pack(); refill(); labels(); settled = false
     }
     private static func parts(_ b: Int64) -> Int { b < 1_000_000 ? 0 : min(2600, 40 + Int(Double(b) / 5e6)) }
@@ -64,7 +64,7 @@ final class SceneView: MTKView, MTKViewDelegate {
         let order = bodies.indices.sorted { (bodies[$0].bytes, bodies[$0].id) > (bodies[$1].bytes, bodies[$1].id) }, top = sqrt(Float(max(1, bodies[order[0]].bytes))); var full = min(w, h) * 0.15
         while true {
             var put: [(p: SIMD2<Float>, r: Float, lab: Float)] = [], ok = true
-            for i in order { let r = max(5, full * sqrt(Float(bodies[i].bytes)) / top), named = r > 11 || order.count < 16, lab = named ? max(r * 1.5, min(62, Float(bodies[i].name.count) * 3.7 + 6)) : r * 1.6, tail: Float = named ? 34 : 4; var done = false
+            for i in order { let r = max(5, full * sqrt(Float(bodies[i].bytes)) / top), named = r > 11 || order.count < 16, lab = named ? max(r * 1.5, min(62, Float(bodies[i].name.unicodeScalars.reduce(0) { $0 + ($1.value > 0x2E7F ? 2 : 1) }) * 3.7 + 6)) : r * 1.6, tail: Float = named ? 34 : 4; var done = false
                 var a = bodies[i].seed * 6.283, d = holeR * 2.9 + r
                 for _ in 0..<2600 { a += 0.37; d += 0.28; let c = SIMD2(w / 2 + cos(a) * d * min(1.45, w / h), h / 2 + sin(a) * d * min(1.45, h / w * 1.1)); let up = r * 1.7, down = r * 1.25 + tail
                     if c.x - lab < 10 || c.x + lab > w - 10 || c.y - up < 12 || c.y + down > h - 36 || simd_distance(c, holeAt) < holeR * 3.1 + r * 1.3 { continue }

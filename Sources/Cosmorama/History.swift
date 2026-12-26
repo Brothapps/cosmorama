@@ -3,7 +3,7 @@ import Foundation
 /// The whole Mac at one moment: room on the disk and memory in use.
 struct Health: Codable, Equatable {
     var diskFree: Int64 = 0, diskTotal: Int64 = 0, ramUsed: Int64 = 0, ramTotal: Int64 = 0, swap: Int64 = 0, pressure = 1
-    var strain: String { pressure >= 4 ? "pressió molt alta" : pressure >= 2 ? "pressió alta" : "pressió normal" }
+    var memory: String { let u = ram(ramUsed), t = ram(ramTotal); return pressure >= 4 ? L("\(u) de \(t), pressió molt alta") : pressure >= 2 ? L("\(u) de \(t), pressió alta") : L("\(u) de \(t), pressió normal") }
     private static let host = mach_host_self()
     static func read(_ path: String) -> Health {
         var h = Health(); if let v = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]) { h.diskFree = v.volumeAvailableCapacityForImportantUsage ?? 0; h.diskTotal = Int64(v.volumeTotalCapacity ?? 0) }
@@ -22,17 +22,23 @@ struct Health: Codable, Equatable {
 struct Round: Codable, Identifiable, Equatable {
     enum By: String, Codable { case hand, days, pilot
         init(_ w: Who) { switch w { case .hand: self = .hand; case .days: self = .days; case .pilot: self = .pilot } }
-        var label: String { switch self { case .hand: "A mà"; case .days: "Neteja sola"; case .pilot: "Pilot automàtic" } }
+        func at(_ time: String) -> String { switch self { case .hand: L("\(time), a mà"); case .days: L("\(time), neteja sola"); case .pilot: L("\(time), pilot automàtic") } }
         var icon: String { switch self { case .hand: "hand.tap.fill"; case .days: "clock.fill"; case .pilot: "paperplane.fill" } } }
     /// `held` can still be undone; `failed` could not be deleted completely.
     enum Fate: String, Codable { case held, gone, back, failed }
-    struct Part: Codable, Equatable { let path, project, label, name: String, bytes: Int64; var fate: Fate }
+    /// The texts are saved as they were that day. `kind` and `tool` let them be told in today's language; the first lines did not have them, and were always in Catalan.
+    struct Part: Codable, Equatable { let path, project, label, name: String, bytes: Int64; var fate: Fate; var kind: Junk? = nil, tool: Tool? = nil
+        private static func known(_ s: String) -> String { Bundle.main.localizedString(forKey: s, value: s, table: nil) }
+        var what: String { kind?.label ?? tool?.label ?? Self.known(label) }
+        var title: String { name == label ? what : name }
+        var place: String { project == label ? what : Project.special(path) ?? (path.isEmpty && ["Sessions de Claude", "Builds d'EAS"].contains(project) ? Self.known(project) : project) }
+    }
     var id = UUID(); var date = Date(); let by: By; var memory = false; var parts: [Part]; var before: Health?, after: Health?
     var bytes: Int64 { parts.reduce(0) { $0 + $1.bytes } }
     var freed: Int64 { parts.reduce(0) { $0 + ($1.fate == .gone ? $1.bytes : 0) } }
     var waiting: Bool { parts.contains { $0.fate == .held } }
     var undone: Bool { !waiting && !parts.contains { $0.fate == .gone || $0.fate == .failed } }
-    var projects: [String] { parts.reduce(into: []) { if !$0.contains($1.project) { $0.append($1.project) } } }
+    var projects: [String] { parts.reduce(into: []) { if !$0.contains($1.place) { $0.append($1.place) } } }
     mutating func settle(_ fate: (Part) -> Fate) { for k in parts.indices where parts[k].fate == .held { parts[k].fate = fate(parts[k]) } }
 }
 
@@ -47,7 +53,7 @@ struct Diary {
             for k in r.indices { r[k].settle { _ in .gone } }; return r }
         // Before 'neteges.json' there was one line per folder
         let lines = (try? JSONDecoder().decode([Record].self, from: Data(contentsOf: old))) ?? []; var out: [Round] = []
-        for l in lines { let p = Round.Part(path: "", project: l.project, label: l.kind.label, name: l.kind.label, bytes: l.bytes, fate: .gone), by: Round.By = !l.auto ? .hand : byPilot ? .pilot : .days
+        for l in lines { let p = Round.Part(path: "", project: l.project, label: l.kind.label, name: l.kind.label, bytes: l.bytes, fate: .gone, kind: l.kind), by: Round.By = !l.auto ? .hand : byPilot ? .pilot : .days
             if let k = out.indices.last, out[k].by == by, l.date.timeIntervalSince(out[k].date) < 1 { out[k].parts.append(p) } else { out.append(Round(date: l.date, by: by, parts: [p])) } }
         return out
     }
@@ -55,6 +61,6 @@ struct Diary {
     func save(_ r: [Round]) { try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true); try? JSONEncoder().encode(r).write(to: file, options: .atomic) }
 }
 /// With a decimal always, so that small changes show.
-func room(_ n: Int64) -> String { String(format: "%.1f GB", locale: Locale(identifier: "ca"), Double(n) / 1e9) }
+func room(_ n: Int64) -> String { gb(Double(n) / 1e9, 1) }
 /// Memory is counted in 1024s, as macOS does: a 32 GB Mac says 32.
-func ram(_ n: Int64) -> String { let g = Double(n) / 1_073_741_824; return g >= 1 ? String(format: "%.1f GB", locale: Locale(identifier: "ca"), g).replacingOccurrences(of: ",0 GB", with: " GB") : "\(n / 1_048_576) MB" }
+func ram(_ n: Int64) -> String { let g = Double(n) / 1_073_741_824; return g >= 1 ? gb(g, (g * 10).rounded().truncatingRemainder(dividingBy: 10) == 0 ? 0 : 1) : L("\(n / 1_048_576) MB") }

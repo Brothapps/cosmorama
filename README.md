@@ -9,7 +9,7 @@
 
 Each project is a planet: the bigger and redder it is, the more space you can recover. When you free it, a black hole swallows the leftovers.
 
-The interface is currently in Catalan only; translations are welcome. The pictures come from the test folders, so the sizes are small.
+It follows the language of your Mac: Catalan, Spanish, English, French, German or Japanese, and English for the rest. The pictures come from the test folders, so the sizes are small.
 
 ## What it can remove
 
@@ -23,7 +23,7 @@ It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have 
 
 - A folder it cannot prove will be generated again. The name is not enough: the file that generates it (`package.json`, `Podfile`, `build.gradle`…) must be next to it.
 - Anything stored in Git.
-- A project with a process working in it, or one you marked "No tocar mai" (never touch).
+- A project with a process working in it, or one you marked "Never touch".
 - The copy of any browser that is open.
 - Processes that are working or have someone connected.
 
@@ -82,6 +82,8 @@ A=dist/Cosmorama.app/Contents/MacOS/Cosmorama
 $A --report ~/projects                              # what it would do, touching nothing
 mkdir /tmp/cosmo-test && $A --selftest /tmp/cosmo-test
 ```
+
+The texts live in `Sources/*/Resources/<language>.lproj`. `python3 tools/strings.py` checks that no translation is missing.
 
 ## Related apps
 

@@ -68,7 +68,7 @@ import SwiftUI
     static var suggestions: [String] { ["apps", "Developer", "Projects", "projects", "dev", "code", "Code", "src", "repos", "git", "Sites", "workspace"].map { NSHomeDirectory() + "/" + $0 }.filter { Finder.isRealFolder($0) }.reduce(into: []) { a, p in let r = (p as NSString).resolvingSymlinksInPath.lowercased(); if !a.contains(where: { $0.lowercased() == r }) { a.append(p) } } }
     func add(_ path: String) {
         let p = real(path); if let no = Finder.refuse(root: p) { message = no; return }
-        if roots.contains(where: { p == $0 || p.hasPrefix($0 + "/") }) { message = "Aquesta carpeta ja hi és."; return }
+        if roots.contains(where: { p == $0 || p.hasPrefix($0 + "/") }) { message = L("Aquesta carpeta ja hi és."); return }
         roots.removeAll { $0.hasPrefix(p + "/") }; roots.append(p); store.set(roots, forKey: "roots"); message = nil; scan()
     }
     func remove(_ p: String) { roots.removeAll { $0 == p }; store.set(roots, forKey: "roots"); projects.removeAll { $0.path.hasPrefix(p + "/") } }
@@ -78,7 +78,7 @@ import SwiftUI
     func items(_ p: Project) -> [Item] { p.items.filter { !off.contains($0.kind) } }
     func bytes(_ p: Project) -> Int64 { items(p).reduce(0) { $0 + $1.bytes } }
     /// Why a whole project is left alone, if it is
-    func hold(_ p: Project) -> Gate { if p.isSpecial { return locked.contains(p.path) ? .no("No tocar mai") : .ready }; if locked.contains(p.path) { return .no("No tocar mai") }; if let b = p.busy { return .no(b) }; let d = p.idleDays; return d < days ? .ask(d == 0 ? "Hi has treballat avui" : d == 1 ? "Hi has treballat ahir" : "Hi has treballat fa \(d) dies") : .ready }
+    func hold(_ p: Project) -> Gate { if p.isSpecial { return locked.contains(p.path) ? .no(L("No tocar mai")) : .ready }; if locked.contains(p.path) { return .no(L("No tocar mai")) }; if let b = p.busy { return .no(b) }; let d = p.idleDays; return d < days ? .ask(d == 0 ? L("Hi has treballat avui") : d == 1 ? L("Hi has treballat ahir") : L("Hi has treballat fa \(d) dies")) : .ready }
     func ready(_ p: Project) -> [Item] { hold(p) == .ready ? items(p).filter { $0.gate == .ready } : [] }
     func possible(_ p: Project) -> [Item] { hold(p).allowed ? items(p).filter { $0.gate.allowed } : [] }
     func forPilot(_ p: Project) -> [Item] {
@@ -156,19 +156,19 @@ import SwiftUI
     private func take(_ what: [(Project, [Item])], who: Who) {
         let jobs = what.flatMap { p, i in i.sorted { $0.path.count > $1.path.count }.map { (p, $0) } }; guard !Self.readOnly, !jobs.isEmpty, !working else { return }; working = true; let mine = roots, rs = roots + Self.extra, never = locked, ow = owners, q = Double(quiet) * 60, byHand = who.byHand, d = disk; message = nil
         Task {
-            let r = await Task.detached(priority: .userInitiated) { () -> ([Held], [String], Health) in
-                let before = Health.read(d); var ok: [Held] = [], no: [String] = []
-                for (p, i) in jobs { guard !never.contains(p.path), let root = rs.first(where: { p.path.hasPrefix($0 + "/") }) else { continue }; do { ok.append(try Cleaner.take(i, project: p.path, root: root, who: who, owners: ow, roots: mine, quiet: q)) } catch { no.append("\(p.name): \((error as? Refusal)?.why ?? "\(error)")") } }
+            let r = await Task.detached(priority: .userInitiated) { () -> ([Held], [(String, String)], Health) in
+                let before = Health.read(d); var ok: [Held] = [], no: [(String, String)] = []
+                for (p, i) in jobs { guard !never.contains(p.path), let root = rs.first(where: { p.path.hasPrefix($0 + "/") }) else { continue }; do { ok.append(try Cleaner.take(i, project: p.path, root: root, who: who, owners: ow, roots: mine, quiet: q)) } catch { no.append((p.name, (error as? Refusal)?.why ?? "\(error)")) } }
                 return (ok, no, before) }.value; working = false
             if !r.0.isEmpty {
                 finish()                                              // an earlier batch no longer waits
                 held = r.0; let gone = Set(r.0.map(\.original)); meal = (meal.id + 1, Set(r.0.map(\.project)), false)
                 for k in projects.indices { projects[k].items.removeAll { i in gone.contains(i.path) || gone.contains { i.path.hasPrefix($0 + "/") } } }
                 undoUntil = Date().addingTimeInterval(undoTime); let t = undoTime
-                let round = Round(by: .init(who), parts: r.0.map { h in .init(path: h.original, project: Project(path: h.project, items: [], touched: .distantPast, busy: nil).name, label: h.item.kind.label, name: h.item.title ?? String(h.original.dropFirst(h.project.count + 1)), bytes: h.item.bytes, fate: .held) }, before: r.2); heldRound = round.id; rounds.append(round); save()
+                let round = Round(by: .init(who), parts: r.0.map { h in .init(path: h.original, project: Project(path: h.project, items: [], touched: .distantPast, busy: nil).name, label: h.item.kind.label, name: h.item.title ?? String(h.original.dropFirst(h.project.count + 1)), bytes: h.item.bytes, fate: .held, kind: h.item.kind) }, before: r.2); heldRound = round.id; rounds.append(round); save()
                 purge = Task { try? await Task.sleep(nanoseconds: UInt64(t * 1e9)); if !Task.isCancelled { finish() } }
             }
-            if let f = r.1.first, byHand || r.0.isEmpty && autoDisk { message = r.1.count == 1 ? "No s'ha tocat \(f)." : "No s'han tocat \(r.1.count) carpetes. \(f)." }
+            if let (f, why) = r.1.first, byHand || r.0.isEmpty && autoDisk { message = r.1.count == 1 ? L("No s'ha tocat \(f): \(why).") : L("No s'han tocat \(r.1.count) carpetes. \(f): \(why).") }
         }
     }
     private func save() { rounds = Diary.trim(rounds); diary.save(rounds) }
@@ -178,14 +178,14 @@ import SwiftUI
         guard !held.isEmpty, !working else { return }; working = true; purge?.cancel(); let h = held, id = heldRound; held = []; undoUntil = nil
         Task { let back = await Task.detached(priority: .userInitiated) { h.reversed().filter { Cleaner.putBack($0) } }.value; working = false      // the last one taken first: a worktree before what was inside it
             meal = (meal.id + 1, Set(back.map(\.project)), true); for x in back { if let k = projects.firstIndex(where: { $0.path == x.project }) { projects[k].items.append(x.item); projects[k].items.sort { $0.bytes > $1.bytes } } }
-            let home = Set(back.map(\.original)); settle(id) { home.contains($0.path) ? .back : .gone }; let stuck = h.filter { x in !back.contains(x) }; if !stuck.isEmpty { message = "\(stuck.count) ja s'havien tornat a crear i es queden com estan."; let s = stuck; Task.detached(priority: .utility) { s.forEach { _ = Cleaner.purge($0) } } }
-            if pilot { pilot = false; message = "He aturat el pilot automàtic perquè has desfet l'última neteja." } else if autoDisk { autoDisk = false; message = "He aturat la neteja automàtica perquè has desfet l'última." } }
+            let home = Set(back.map(\.original)); settle(id) { home.contains($0.path) ? .back : .gone }; let stuck = h.filter { x in !back.contains(x) }; if !stuck.isEmpty { message = stuck.count == 1 ? L("1 ja s'havia tornat a crear i es queda com està.") : L("\(stuck.count) ja s'havien tornat a crear i es queden com estan."); let s = stuck; Task.detached(priority: .utility) { s.forEach { _ = Cleaner.purge($0) } } }
+            if pilot { pilot = false; message = L("He aturat el pilot automàtic perquè has desfet l'última neteja.") } else if autoDisk { autoDisk = false; message = L("He aturat la neteja automàtica perquè has desfet l'última.") } }
     }
     /// Really deletes what is being held.
     func finish() { purge?.cancel(); guard !held.isEmpty else { return }; let h = held, id = heldRound, d = disk; held = []; undoUntil = nil
         // The disk takes a moment to give the room back
         Task { let (bad, after) = await Task.detached(priority: .utility) { () -> (Set<String>, Health) in let bad = Set(h.filter { !Cleaner.purge($0) }.map(\.original)); try? await Task.sleep(nanoseconds: 700_000_000); return (bad, Health.read(d)) }.value
-            if !bad.isEmpty { message = "\(bad.count) carpetes no s'han pogut esborrar del tot." }; settle(id, after) { bad.contains($0.path) ? .failed : .gone }; see(after) } }
+            if !bad.isEmpty { message = bad.count == 1 ? L("1 carpeta no s'ha pogut esborrar del tot.") : L("\(bad.count) carpetes no s'han pogut esborrar del tot.") }; settle(id, after) { bad.contains($0.path) ? .failed : .gone }; see(after) } }
     func finishNow() { purge?.cancel(); guard !held.isEmpty else { return }; let bad = Set(held.filter { !Cleaner.purge($0) }.map(\.original)); held = []; settle(heldRound, Health.read(disk)) { bad.contains($0.path) ? .failed : .gone } }
 
     func stop(_ w: Worker, by: Round.By = .hand) {
@@ -194,9 +194,9 @@ import SwiftUI
     }
     /// Several stopped together are told as one.
     private func stopped(_ w: Worker, _ by: Round.By, _ before: Health, _ after: Health) {
-        let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.tool.label, bytes: Int64(w.memory), fate: .gone); see(after)
+        let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.tool.label, bytes: Int64(w.memory), fate: .gone, tool: w.tool); see(after)
         if let k = rounds.indices.last, rounds[k].memory, rounds[k].by == by, Date().timeIntervalSince(rounds[k].date) < 10 { rounds[k].parts.append(p); rounds[k].after = after } else { rounds.append(Round(by: by, memory: true, parts: [p], before: before, after: after)) }; save()
     }
     func stopIdle() { workers.filter { $0.gate == .ready }.forEach { stop($0) } }
 }
-func size(_ n: Int64) -> String { if n >= 1_000_000_000 { let g = Double(n) / 1e9; return String(format: g >= 100 ? "%.0f GB" : "%.1f GB", locale: Locale(identifier: "ca"), g) }; let f = ByteCountFormatter(); f.countStyle = .file; f.allowedUnits = n >= 1_000_000_000 ? .useGB : n >= 1_000_000 ? .useMB : .useKB; return f.string(fromByteCount: n) }
+func size(_ n: Int64) -> String { if n >= 1_000_000_000 { let g = Double(n) / 1e9; return gb(g, g >= 100 ? 0 : 1) }; return n.formatted(.byteCount(style: .file, allowedUnits: n >= 1_000_000 ? .mb : .kb, spellsOutZero: false).locale(tongue)) }

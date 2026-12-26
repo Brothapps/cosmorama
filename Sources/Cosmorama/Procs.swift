@@ -7,7 +7,7 @@ struct Proc: Equatable {
     var name: String { (path as NSString).lastPathComponent }
 }
 enum Tool: String, CaseIterable, Codable { case metro, server, gradle, kotlin, watchman
-    var label: String { switch self { case .metro: "Metro"; case .server: "Servidor web"; case .gradle: "Gradle"; case .kotlin: "Kotlin"; case .watchman: "Watchman" } }
+    var label: String { switch self { case .metro: "Metro"; case .server: L("Servidor web"); case .gradle: "Gradle"; case .kotlin: "Kotlin"; case .watchman: "Watchman" } }
     var icon: String { switch self { case .metro: "bolt.fill"; case .server: "globe"; case .gradle: "hammer.fill"; case .kotlin: "k.square.fill"; case .watchman: "eye.fill" } }
 }
 /// A development process with all its children.
@@ -25,7 +25,7 @@ enum Procs {
     static func user(of project: String, in ps: [Proc]) -> String? {
         func inside(_ s: String) -> Bool { s == project || s.hasPrefix(project + "/") }
         for p in ps where p.id.pid != getpid() && p.name != "watchman" {
-            if p.cwd.map(inside) == true || inside(p.path) || p.open.contains(where: inside) || p.args.contains(where: { a in inside(a) || a.split(separator: "=").last.map { inside(String($0)) } == true }) { return "En ús: \(p.name.isEmpty ? "un procés" : p.name)" }
+            if p.cwd.map(inside) == true || inside(p.path) || p.open.contains(where: inside) || p.args.contains(where: { a in inside(a) || a.split(separator: "=").last.map { inside(String($0)) } == true }) { return p.name.isEmpty ? L("En ús: un procés") : L("En ús: \(p.name)") }
         }
         return nil
     }
@@ -91,12 +91,12 @@ struct Activity {
             let place = p.cwd ?? "", root = roots.first { place.hasPrefix($0 + "/") }, project = root.map { String(place.dropFirst($0.count + 1).prefix { $0 != "/" }) }
             let quiet = family.map { idle($0.id, now: now) }.min() ?? 0; var up = p.ppid, claude = false, hops = 0; while let q = by[up], hops < 40 { if Agents.isClaude(q) { claude = true }; up = q.ppid; hops += 1 }
             let g: Gate
-            if family.contains(where: { $0.connected > 0 }) && t != .gradle && t != .kotlin && t != .watchman { g = .no("Hi ha algú connectat") }
-            else if (t == .gradle || t == .kotlin) && family.count > 1 && family.dropFirst().contains(where: { Procs.tool($0) == nil }) { g = .no("Compilant ara") }
-            else if quiet < Double(minutes) * 60 { g = quiet < 60 ? .no("Treballant fa un moment") : .ask("Quiet fa \(Int(quiet / 60)) min") }
-            else if claude { g = .ask("L'ha obert una sessió de Claude") }
-            else if let r = root, let j = project, Agents.at(r + "/" + j, agents) != nil { g = .ask("Hi ha un agent al projecte") }
-            else if t == .watchman && p.memory < 300_000_000 { g = .ask("Gasta poc: es pot quedar") }
+            if family.contains(where: { $0.connected > 0 }) && t != .gradle && t != .kotlin && t != .watchman { g = .no(L("Hi ha algú connectat")) }
+            else if (t == .gradle || t == .kotlin) && family.count > 1 && family.dropFirst().contains(where: { Procs.tool($0) == nil }) { g = .no(L("Compilant ara")) }
+            else if quiet < Double(minutes) * 60 { g = quiet < 60 ? .no(L("Treballant fa un moment")) : .ask(L("Quiet fa \(Int(quiet / 60)) min")) }
+            else if claude { g = .ask(L("L'ha obert una sessió de Claude")) }
+            else if let r = root, let j = project, Agents.at(r + "/" + j, agents) != nil { g = .ask(L("Hi ha un agent al projecte")) }
+            else if t == .watchman && p.memory < 300_000_000 { g = .ask(L("Gasta poc: es pot quedar")) }
             else { g = .ready }
             out.append(Worker(root: p.id, tool: t, project: project, memory: family.reduce(0) { $0 + $1.memory }, idle: quiet, gate: g))
         }

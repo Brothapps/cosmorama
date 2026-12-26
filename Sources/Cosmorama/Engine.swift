@@ -5,8 +5,9 @@ import Foundation
 enum Junk: String, CaseIterable, Codable, Identifiable {
     case nodeModules, pods, androidBuild, cxx, gradle, iosBuild, next, expo, turbo, swiftBuild, rust, dart, browserClone, scratch, chromeProfile, derived, worktree, easBuild
     var id: String { rawValue }
-    var label: String { switch self { case .nodeModules: "node_modules"; case .pods: "Pods"; case .androidBuild: "build (Android)"; case .cxx: ".cxx"; case .gradle: ".gradle"; case .iosBuild: "build (iOS)"; case .next: ".next"; case .expo: ".expo"; case .turbo: ".turbo"; case .swiftBuild: ".build (Swift)"; case .rust: "target (Rust)"; case .dart: "Flutter i Dart"; case .browserClone: "Clons de Chrome"; case .scratch: "Carpetes de sessions"; case .chromeProfile: "Perfils de Chrome de proves"; case .derived: "Compilacions d'Xcode temporals"; case .worktree: "Worktrees d'agents"; case .easBuild: "Builds d'EAS" } }
-    var remake: String { switch self { case .nodeModules: "npm install"; case .pods: "pod install"; case .next, .expo, .turbo: "es refà en arrencar"; case .browserClone: "el navegador en fa un de nou en obrir-se"; case .scratch: "era feina temporal d'una sessió tancada"; case .chromeProfile: "es refà en obrir-lo"; case .worktree: "tot és a la seva branca de git"; case .easBuild: "era una còpia temporal del projecte"; default: "es refà en compilar" } }
+    var label: String { switch self { case .nodeModules: "node_modules"; case .pods: "Pods"; case .androidBuild: "build (Android)"; case .cxx: ".cxx"; case .gradle: ".gradle"; case .iosBuild: "build (iOS)"; case .next: ".next"; case .expo: ".expo"; case .turbo: ".turbo"; case .swiftBuild: ".build (Swift)"; case .rust: "target (Rust)"; case .dart: L("Flutter i Dart"); case .browserClone: L("Clons de Chrome"); case .scratch: L("Carpetes de sessions"); case .chromeProfile: L("Perfils de Chrome de proves"); case .derived: L("Compilacions d'Xcode temporals"); case .worktree: L("Worktrees d'agents"); case .easBuild: L("Builds d'EAS") } }
+    /// How it comes back, or why it is not missed.
+    var remake: String { switch self { case .nodeModules: L("Es recupera amb npm install"); case .pods: L("Es recupera amb pod install"); case .next, .expo, .turbo: L("Es refà en arrencar"); case .browserClone: L("El navegador en fa un de nou en obrir-se"); case .scratch: L("Era feina temporal d'una sessió tancada"); case .chromeProfile: L("Es refà en obrir-lo"); case .worktree: L("Tot és a la seva branca de git"); case .easBuild: L("Era una còpia temporal del projecte"); default: L("Es refà en compilar") } }
     static let names: Set<String> = ["node_modules", "Pods", "build", ".cxx", ".gradle", ".next", ".expo", ".turbo", ".build", "target", ".dart_tool"]
 
     /// What this folder is, but only when the file that can regenerate it stands beside it. A name alone proves nothing.
@@ -38,7 +39,12 @@ enum Gate: Equatable { case ready, ask(String), no(String)
 struct Item: Identifiable, Equatable { let path: String, kind: Junk; var bytes: Int64; var apparent: Int64 = 0; var gate: Gate; var title: String? = nil; var id: String { path } }
 struct Project: Identifiable, Equatable {
     let path: String; var items: [Item], touched: Date, busy: String?
-    var id: String { path }; var isClones: Bool { path.hasSuffix(Clones.suffix) }; var isSpecial: Bool { isClones || path == Scratch.folder || path == Eas.folder }; var name: String { isClones ? Clones.title(path) : path == Scratch.folder ? "Sessions de Claude" : path == Eas.folder ? "Builds d'EAS" : (path as NSString).lastPathComponent }; var bytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
+    var id: String { path }; var isClones: Bool { path.hasSuffix(Clones.suffix) }; var isSpecial: Bool { isClones || path == Scratch.folder || path == Eas.folder }; var name: String { isClones ? Clones.title(path) : Self.special(path) ?? (path as NSString).lastPathComponent }; var bytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
+    /// The name of a folder that is not a project, from its path or from the path of anything in it.
+    static func special(_ p: String) -> String? {
+        if p.hasPrefix(Clones.root + "/"), let r = p.range(of: Clones.suffix) { return Clones.title(String(p[..<r.upperBound])) }
+        return Agents.inside(p, Scratch.folder) ? L("Sessions de Claude") : Agents.inside(p, Eas.folder) ? L("Builds d'EAS") : nil
+    }
     var idleDays: Int { max(0, Int(Date().timeIntervalSince(touched) / 86_400)) }
 }
 
@@ -61,15 +67,15 @@ enum Clones {
     static var root: String = { var b = [CChar](repeating: 0, count: 1024); confstr(_CS_DARWIN_USER_TEMP_DIR, &b, 1024); return (real(String(cString: b)) as NSString).deletingLastPathComponent + "/X" }()
     static func folders() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []).filter { $0.hasSuffix(suffix) }.map { root + "/" + $0 }.filter(Finder.isRealFolder) }
     static func bundle(_ folder: String) -> String { String((folder as NSString).lastPathComponent.dropLast(suffix.count)) }
-    static func title(_ folder: String) -> String { let b = bundle(folder); return "Clons de " + (["com.google.Chrome": "Chrome", "com.brave.Browser": "Brave", "com.microsoft.edgemac": "Edge"][b] ?? b.split(separator: ".").last.map(String.init) ?? b) }
+    static func title(_ folder: String) -> String { let b = bundle(folder), n = ["com.google.Chrome": "Chrome", "com.brave.Browser": "Brave", "com.microsoft.edgemac": "Edge"][b] ?? b.split(separator: ".").last.map(String.init) ?? b; return L("Clons de \(n)") }
     static func app(_ p: Proc) -> String? { guard let r = p.path.range(of: ".app/") else { return nil }; return Bundle(path: String(p.path[..<r.lowerBound]) + ".app")?.bundleIdentifier }
     /// A clone may belong to any browser that was already open, or opening, when it was made.
     static func gate(_ path: String, in ps: [Proc]) -> Gate {
         let folder = (path as NSString).deletingLastPathComponent; var s = stat()
-        guard (path as NSString).lastPathComponent.hasPrefix("code_sign_clone."), folder.hasSuffix(suffix), (folder as NSString).deletingLastPathComponent == root, Finder.isRealFolder(path), lstat(path, &s) == 0 else { return .no("Ha canviat") }
+        guard (path as NSString).lastPathComponent.hasPrefix("code_sign_clone."), folder.hasSuffix(suffix), (folder as NSString).deletingLastPathComponent == root, Finder.isRealFolder(path), lstat(path, &s) == 0 else { return .no(L("Ha canviat")) }
         let born = Double(s.st_birthtimespec.tv_sec), b = bundle(folder)
-        if Date().timeIntervalSince1970 - born < 600 { return .no("Acabat de crear") }
-        for p in ps where app(p) == b || p.path.hasPrefix(path + "/") { if p.path.hasPrefix(path + "/") || born > Double(p.id.start) / 1e6 - 120 { return .no("Potser el fa servir el navegador obert") } }
+        if Date().timeIntervalSince1970 - born < 600 { return .no(L("Acabat de crear")) }
+        for p in ps where app(p) == b || p.path.hasPrefix(path + "/") { if p.path.hasPrefix(path + "/") || born > Double(p.id.start) / 1e6 - 120 { return .no(L("Potser el fa servir el navegador obert")) } }
         return .ready
     }
     static func project(_ folder: String, _ ps: [Proc]) -> Project {
@@ -84,10 +90,10 @@ enum Finder {
     /// Workspaces must be ordinary folders somewhere inside the home folder or another disk; never the home folder itself, the system or the library.
     static func refuse(root p: String) -> String? {
         let r = real(p), home = NSHomeDirectory()
-        if !isRealFolder(r) { return "Aquesta carpeta no existeix." }
-        if r == "/" || r == "/Users" || r == home || home.hasPrefix(r + "/") { return "És massa general. Tria la carpeta on tens els projectes." }
-        for bad in [home + "/Library", home + "/.Trash", "/System", "/Library", "/Applications", "/usr", "/bin", "/opt", "/private/etc"] where r == bad || r.hasPrefix(bad + "/") { return "Aquesta carpeta és del sistema." }
-        if r.hasPrefix("/Volumes/"), r.split(separator: "/").count < 3 { return "Tria una carpeta de dins del disc." }
+        if !isRealFolder(r) { return L("Aquesta carpeta no existeix.") }
+        if r == "/" || r == "/Users" || r == home || home.hasPrefix(r + "/") { return L("És massa general. Tria la carpeta on tens els projectes.") }
+        for bad in [home + "/Library", home + "/.Trash", "/System", "/Library", "/Applications", "/usr", "/bin", "/opt", "/private/etc"] where r == bad || r.hasPrefix(bad + "/") { return L("Aquesta carpeta és del sistema.") }
+        if r.hasPrefix("/Volumes/"), r.split(separator: "/").count < 3 { return L("Tria una carpeta de dins del disc.") }
         return nil
     }
     static func projects(in root: String) -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: root)) ?? []).filter { !$0.hasPrefix(".") }.map { root + "/" + $0 }.filter(isRealFolder).sorted() }
@@ -115,16 +121,16 @@ enum Finder {
     /// Decides about one folder, from scratch every time.
     static func gate(_ path: String, _ kind: Junk, project: String, product: Bool) -> Gate {
         let parent = (path as NSString).deletingLastPathComponent, name = (path as NSString).lastPathComponent
-        guard isRealFolder(path), Junk.of(name, in: parent) == kind else { return .no("Ha canviat") }
+        guard isRealFolder(path), Junk.of(name, in: parent) == kind else { return .no(L("Ha canviat")) }
         let inRepo = Shell.git(parent, "rev-parse", "--is-inside-work-tree")
         if inRepo.0 == 0 {
-            let t = Shell.git(parent, "ls-files", "--", ":(literal)" + name); if t.0 != 0 { return .no("No s'ha pogut comprovar a git") }; if !t.1.isEmpty { return .no("Té fitxers desats a git") }
-        } else if inRepo.0 != 128 { return .no("No s'ha pogut comprovar a git") }
-        if inRepo.0 == 128, hasRepo(parent, upTo: project) { return .no("No s'ha pogut comprovar a git") }
-        if inRepo.0 == 0, Shell.git(parent, "check-ignore", "-q", "--", name).0 != 0 { return .ask("No és al .gitignore") }
-        if kind.keepsProducts && product { return .ask("Hi ha un instal·lador acabat") }
-        if kind == .nodeModules && !lock(parent, upTo: project, ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", "npm-shrinkwrap.json"]) { return .ask("Sense lockfile: les versions podrien canviar") }
-        if kind == .pods && !lock(parent, upTo: parent, ["Podfile.lock"]) { return .ask("Sense Podfile.lock: les versions podrien canviar") }
+            let t = Shell.git(parent, "ls-files", "--", ":(literal)" + name); if t.0 != 0 { return .no(L("No s'ha pogut comprovar a git")) }; if !t.1.isEmpty { return .no(L("Té fitxers desats a git")) }
+        } else if inRepo.0 != 128 { return .no(L("No s'ha pogut comprovar a git")) }
+        if inRepo.0 == 128, hasRepo(parent, upTo: project) { return .no(L("No s'ha pogut comprovar a git")) }
+        if inRepo.0 == 0, Shell.git(parent, "check-ignore", "-q", "--", name).0 != 0 { return .ask(L("No és al .gitignore")) }
+        if kind.keepsProducts && product { return .ask(L("Hi ha un instal·lador acabat")) }
+        if kind == .nodeModules && !lock(parent, upTo: project, ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", "npm-shrinkwrap.json"]) { return .ask(L("Sense lockfile: les versions podrien canviar")) }
+        if kind == .pods && !lock(parent, upTo: parent, ["Podfile.lock"]) { return .ask(L("Sense Podfile.lock: les versions podrien canviar")) }
         return .ready
     }
     private static func up(_ from: String, _ to: String, _ f: (String) -> Bool) -> Bool { var d = from; while true { if f(d) { return true }; if d == to || d.count <= to.count { return false }; d = (d as NSString).deletingLastPathComponent } }
@@ -158,8 +164,8 @@ struct Refusal: Error { let why: String; init(_ w: String) { why = w } }
 /// Removing happens in two steps: a rename into a holding folder on the same disk (instant, and it can be undone), and later the real deletion.
 enum Cleaner {
     static func take(_ i: Item, project: String, root: String, who: Who, owners: Owners, roots: [String], quiet: Double) throws -> Held {
-        if Model.readOnly { throw Refusal("Mode de mesura: no es toca res") }
-        guard real(i.path) == i.path, i.path.hasPrefix(project + "/"), project.hasPrefix(root + "/") else { throw Refusal("La ruta no és la que s'esperava") }
+        if Model.readOnly { throw Refusal(L("Mode de mesura: no es toca res")) }
+        guard real(i.path) == i.path, i.path.hasPrefix(project + "/"), project.hasPrefix(root + "/") else { throw Refusal(L("La ruta no és la que s'esperava")) }
         // Everything is checked again here: minutes may have passed since the scan
         let ps = Procs.fresh(), byHand = who.byHand, special = Project(path: project, items: [], touched: .distantPast, busy: nil).isSpecial, own = special || i.kind == .worktree; var trees: [Tree] = []
         if let b = Procs.user(of: own ? i.path : project, in: ps) { throw Refusal(b) }; let g: Gate
@@ -172,10 +178,10 @@ enum Cleaner {
         }
         switch g { case .no(let w): throw Refusal(w); case .ask(let w) where !byHand: throw Refusal(w); default: break }
         if !own { switch who { case .hand: break
-            case .days(let d): if Date().timeIntervalSince(Finder.look(project).touched) < Double(d) * 86_400 { throw Refusal("S'hi acaba de treballar") }
+            case .days(let d): if Date().timeIntervalSince(Finder.look(project).touched) < Double(d) * 86_400 { throw Refusal(L("S'hi acaba de treballar")) }
             case .pilot(let q): if let w = Pilot.free(project, touched: Finder.look(project).touched, quiet: q, .read(ps, owners, roots)) { throw Refusal(w) } } }
-        let hold = root + "/" + Finder.holding; mkdir(hold, 0o700); guard Finder.isRealFolder(hold) else { throw Refusal("No s'ha pogut preparar la paperera") }
-        let slot = hold + "/" + UUID().uuidString; guard mkdir(slot, 0o700) == 0 else { throw Refusal("No s'ha pogut preparar la paperera") }
+        let hold = root + "/" + Finder.holding; mkdir(hold, 0o700); guard Finder.isRealFolder(hold) else { throw Refusal(L("No s'ha pogut preparar la paperera")) }
+        let slot = hold + "/" + UUID().uuidString; guard mkdir(slot, 0o700) == 0 else { throw Refusal(L("No s'ha pogut preparar la paperera")) }
         try? i.path.write(toFile: slot + "/origen.txt", atomically: true, encoding: .utf8)
         guard rename(i.path, slot + "/contingut") == 0 else { let e = String(cString: strerror(errno)); try? FileManager.default.removeItem(atPath: slot); throw Refusal(e) }
         return Held(slot: slot, original: i.path, item: i, project: project, trees: trees)
