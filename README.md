@@ -3,6 +3,8 @@
 <p align="center">Watches your work folder and frees the space and memory<br>that development tools leave behind.</p>
 <p align="center"><a href="README.ca.md">Català</a></p>
 
+<p align="center"><a href="https://buy.stripe.com/eVq28qdPi7Mh9o56DX24000"><img src="assets/coffee.svg" width="236" alt="Buy us a coffee"></a></p>
+
 <p align="center"><img src="assets/autopilot.png" width="860" alt="Projects as planets around a black hole"></p>
 
 Each project is a planet: the bigger and redder it is, the more space you can recover. When you free it, a black hole swallows the leftovers.

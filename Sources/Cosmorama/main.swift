@@ -23,7 +23,7 @@ final class Host<V: View>: NSHostingView<V> { override func acceptsFirstMouse(fo
         let h = Host(rootView: MainView(m: model, scene: scene, choose: { [weak self] in self?.choose() })); h.sizingOptions = []; h.safeAreaRegions = []; window.contentView = h; if quiet || !window.setFrameUsingName("main") { window.setContentSize(NSSize(width: 1180, height: 760)); window.center() }
         panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.level = .popUpMenu; panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true; panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false; panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-        let ph = Host(rootView: BarView(m: model, back: back, window: { [weak self] in self?.closePanel(); self?.showWindow() }, resized: { [weak self] in self?.place($0) })); ph.sizingOptions = [.intrinsicContentSize]; panel.contentView = ph
+        let ph = Host(rootView: BarView(m: model, back: back, window: { [weak self] in self?.closePanel(); self?.showWindow() }, close: { [weak self] in self?.closePanel() }, resized: { [weak self] in self?.place($0) })); ph.sizingOptions = [.intrinsicContentSize]; panel.contentView = ph
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength); item.button?.image = Self.icon(); item.button?.toolTip = "Cosmorama"; item.button?.setAccessibilityLabel("Cosmorama"); item.button?.target = self; item.button?.action = #selector(togglePanel); item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         menu()
         if quiet { window.level = under; window.collectionBehavior = [.stationary, .ignoresCycle]; window.orderBack(nil); if args.contains("--bench") { Task { await Bench.run(self, args[1]) } } else { tests = SelfTest(self, args); tests?.run() } } else if NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue != keyAELaunchedAsLogInItem { showWindow() }
@@ -66,17 +66,18 @@ final class Host<V: View>: NSHostingView<V> { override func acceptsFirstMouse(fo
     private func menu() {
         let main = NSMenu(); func add(_ t: String, _ it: [NSMenuItem]) { let i = NSMenuItem(), s = NSMenu(title: t); it.forEach(s.addItem); i.submenu = s; main.addItem(i) }
         func mk(_ t: String, _ a: Selector, _ k: String, _ mine: Bool = false) -> NSMenuItem { let i = NSMenuItem(title: t, action: a, keyEquivalent: k); if mine { i.target = self }; return i }
-        add("Cosmorama", [mk("Quant a Cosmorama", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), .separator(), mk("Amaga Cosmorama", #selector(NSApplication.hide(_:)), "h"), mk("Surt de Cosmorama", #selector(NSApplication.terminate(_:)), "q")])
+        add("Cosmorama", [Links.shared.aboutItem, .separator(), mk("Amaga Cosmorama", #selector(NSApplication.hide(_:)), "h"), mk("Surt de Cosmorama", #selector(NSApplication.terminate(_:)), "q")])
         add("Neteja", [mk("Torna a mirar", #selector(scan), "r", true), mk("Afegeix una carpeta de treball…", #selector(choose), "o", true)])
-        add("Finestra", [mk("Tanca", #selector(NSWindow.performClose(_:)), "w"), mk("Minimitza", #selector(NSWindow.performMiniaturize(_:)), "m")]); NSApp.mainMenu = main
+        add("Finestra", [mk("Tanca", #selector(NSWindow.performClose(_:)), "w"), mk("Minimitza", #selector(NSWindow.performMiniaturize(_:)), "m")]); add("Ajuda", Links.shared.items); NSApp.mainMenu = main
     }
 }
 
 struct BarView: View {
-    @ObservedObject var m: Model; let back: Color, window: () -> Void, resized: (CGSize) -> Void
+    @ObservedObject var m: Model; let back: Color, window: () -> Void, close: () -> Void, resized: (CGSize) -> Void
     var body: some View {
         VStack(spacing: 0) {
             BarSummary(m: m)
+            LinksRow(done: close).padding(.horizontal, 18).padding(.bottom, 10)
             HStack { Button("Obre la finestra", action: window).spot("bar-window"); Spacer(); Button("Surt de Cosmorama") { NSApp.terminate(nil) } }.buttonStyle(.plain).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.75)).padding(.horizontal, 18).padding(.bottom, 14)
         }.frame(width: 340).preferredColorScheme(.dark).background(back, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)).allowsHitTesting(false)).onGeometryChange(for: CGSize.self) { $0.size } action: { resized($0) }
     }

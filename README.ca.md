@@ -3,6 +3,8 @@
 <p align="center">Vigila la teva carpeta de treball i allibera l'espai i la memòria<br>que les eines de desenvolupament deixen enrere.</p>
 <p align="center"><a href="README.md">English</a></p>
 
+<p align="center"><a href="https://buy.stripe.com/eVq28qdPi7Mh9o56DX24000"><img src="assets/coffee.ca.svg" width="278" alt="Convida'ns a un cafè"></a></p>
+
 <p align="center"><img src="assets/autopilot.png" width="860" alt="Projectes com a planetes al voltant d'un forat negre"></p>
 
 Cada projecte és un planeta: com més gran i més vermell, més espai s'hi pot recuperar. En alliberar-lo, un forat negre s'empassa les deixalles.
