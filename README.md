@@ -1,0 +1,93 @@
+<p align="center"><img src="assets/icon.png" width="160" alt="Cosmorama"></p>
+<h1 align="center">Cosmorama</h1>
+<p align="center">Watches your work folder and frees the space and memory<br>that development tools leave behind.</p>
+<p align="center"><a href="README.ca.md">Català</a></p>
+
+<p align="center"><img src="assets/autopilot.png" width="860" alt="Projects as planets around a black hole"></p>
+
+Each project is a planet: the bigger and redder it is, the more space you can recover. When you free it, a black hole swallows the leftovers.
+
+The interface is currently in Catalan only; translations are welcome. The pictures come from the test folders, so the sizes are small.
+
+## What it can remove
+
+- `node_modules`, `Pods`, `.next`, `.expo`, `.turbo`, `.gradle` and `.cxx`
+- Android and iOS `build` folders, Swift's `.build`, Rust's `target` and `.dart_tool`
+- The copies of themselves that Chrome, Brave and Edge leave in the temporary folder when they are not closed properly
+
+It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while.
+
+## What it never touches
+
+- A folder it cannot prove will be generated again. The name is not enough: the file that generates it (`package.json`, `Podfile`, `build.gradle`…) must be next to it.
+- Anything stored in Git.
+- A project with a process working in it, or one you marked "No tocar mai" (never touch).
+- The copy of any browser that is open.
+- Processes that are working or have someone connected.
+
+## What it only removes if you ask
+
+<p align="center"><img src="assets/choose.png" width="760" alt="Choosing which folders of a project to remove"></p>
+
+- Projects you worked on recently (14 days by default).
+- `node_modules` without a lockfile, folders missing from `.gitignore`, and builds holding a finished installer (`.apk`, `.ipa`…).
+
+Open a project to choose its folders one by one.
+
+**Everything is checked again right before acting. You have one minute to undo; after that, files are deleted for good, without going through the Trash.**
+
+Sizes are the space you would really get back: data shared with other folders is not counted. Cosmorama makes no network connections.
+
+## Autopilot
+
+A switch in the window and in the menu bar, off by default. Every minute it checks which agents (Claude Code, Codex) are open and picks up after the ones that have left:
+
+- **Temporary folders of closed sessions.** After an hour, whatever can be generated again. After 3 days without changes, the whole folder.
+- **Worktrees in `.claude/worktrees`**, only if nothing is unsaved, every commit is in some branch and there are no files of your own outside Git. Branches stay.
+- **Abandoned local EAS builds** in the temporary folder.
+- **Build output** of projects an agent worked on in the last 14 days. Never their `node_modules` or `Pods`.
+- **Forgotten Metro, servers, Gradle and Kotlin.**
+
+It leaves open sessions alone, as well as projects with an agent or process inside. If it cannot tell whose a folder is, only you can remove it. Undoing a clean-up also stops the autopilot.
+
+The autopilot is new: so far it has cleaned test folders only, and has been run on real ones without deleting anything.
+
+## Install
+
+There is no download yet: you build it yourself. It takes one command. It needs macOS 14 or later and the Swift tools (`xcode-select --install`).
+
+```bash
+git clone https://github.com/Brothapps/cosmorama.git
+cd cosmorama
+./build.sh          # creates dist/Cosmorama.app
+```
+
+Then drag `dist/Cosmorama.app` to Applications.
+
+## Limits
+
+- An open editor with no process or open file inside the project is not detected as use.
+- Idle time only counts while the app is open.
+
+## Development
+
+```bash
+A=dist/Cosmorama.app/Contents/MacOS/Cosmorama
+$A --report ~/projects                              # what it would do, touching nothing
+mkdir /tmp/cosmo-test && $A --selftest /tmp/cosmo-test
+```
+
+## Related apps
+
+- [Panorama](https://github.com/Brothapps/panorama): your disk as a world you can fly over
+- [Diorama](https://github.com/Brothapps/diorama): a tidy Desktop in one click
+- [Sonorama](https://github.com/Brothapps/sonorama): volume for each app
+- [Botview](https://github.com/Brothapps/botview): what your coding agents are doing
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)

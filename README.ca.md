@@ -1,0 +1,93 @@
+<p align="center"><img src="assets/icon.png" width="160" alt="Cosmorama"></p>
+<h1 align="center">Cosmorama</h1>
+<p align="center">Vigila la teva carpeta de treball i allibera l'espai i la memòria<br>que les eines de desenvolupament deixen enrere.</p>
+<p align="center"><a href="README.md">English</a></p>
+
+<p align="center"><img src="assets/autopilot.png" width="860" alt="Projectes com a planetes al voltant d'un forat negre"></p>
+
+Cada projecte és un planeta: com més gran i més vermell, més espai s'hi pot recuperar. En alliberar-lo, un forat negre s'empassa les deixalles.
+
+Les imatges són de les carpetes de prova, i per això les mides són petites.
+
+## Què pot treure
+
+- `node_modules`, `Pods`, `.next`, `.expo`, `.turbo`, `.gradle` i `.cxx`
+- Les carpetes `build` d'Android i d'iOS, `.build` de Swift, `target` de Rust i `.dart_tool`
+- Els clons que Chrome, Brave i Edge deixen a la carpeta temporal quan es tanquen malament
+
+També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res.
+
+## Què no toca mai
+
+- Una carpeta que no pugui demostrar que es torna a generar. No n'hi ha prou amb el nom: ha de tenir al costat el fitxer que la genera (`package.json`, `Podfile`, `build.gradle`…).
+- Res que estigui desat a Git.
+- Un projecte amb algun procés que hi treballi, o que hagis marcat amb «No tocar mai».
+- El clon de cap navegador obert.
+- Processos que treballen o que tenen algú connectat.
+
+## Què només treu si ho demanes tu
+
+<p align="center"><img src="assets/choose.png" width="760" alt="Triar quines carpetes d'un projecte es treuen"></p>
+
+- Projectes on has treballat fa poc (14 dies, es pot canviar).
+- `node_modules` sense lockfile, carpetes que no són al `.gitignore` i compilacions amb un instal·lador acabat (`.apk`, `.ipa`…).
+
+En obrir un projecte pots triar una per una les carpetes que vols treure.
+
+**Tot es torna a comprovar just abans d'actuar. Durant un minut es pot desfer; després s'esborra del tot, sense passar per la Paperera.**
+
+Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. Cosmorama no es connecta a internet.
+
+## Pilot automàtic
+
+Un interruptor, a la finestra i a la barra de menús, que ve apagat. Cada minut mira quins agents (Claude Code, Codex) hi ha oberts i recull el que han deixat els que ja han marxat:
+
+- **Carpetes temporals de sessions tancades.** Al cap d'una hora, el que es pot tornar a generar. Al cap de 3 dies sense canvis, la carpeta sencera.
+- **Worktrees a `.claude/worktrees`**, només si no hi ha res sense desar, tots els commits són en alguna branca i no hi ha fitxers propis fora de Git. Les branques es queden.
+- **Builds locals d'EAS abandonats** a la carpeta temporal.
+- **Compilacions** dels projectes on hi ha treballat algun agent en els últims 14 dies. Mai els seus `node_modules` ni `Pods`.
+- **Metro, servidors, Gradle i Kotlin** oblidats.
+
+No toca les sessions obertes ni els projectes amb un agent o un procés a dins. Si no se sap de qui és una carpeta, només la pots treure tu. Desfer una neteja també atura el pilot. L'espera d'una hora es pot canviar a «Regles».
+
+El pilot és nou: de moment només ha netejat carpetes de prova, i sobre carpetes reals s'ha executat sense esborrar res.
+
+## Instal·lar
+
+Encara no hi ha cap descàrrega: te la compiles tu, amb una sola ordre. Cal macOS 14 o posterior i les eines de Swift (`xcode-select --install`).
+
+```bash
+git clone https://github.com/Brothapps/cosmorama.git
+cd cosmorama
+./build.sh          # crea dist/Cosmorama.app
+```
+
+Després, arrossega `dist/Cosmorama.app` a Aplicacions.
+
+## Límits
+
+- Un editor obert sense cap procés ni fitxer obert dins del projecte no es detecta com a ús.
+- El temps de repòs dels processos es compta mentre l'app és oberta.
+
+## Desenvolupament
+
+```bash
+A=dist/Cosmorama.app/Contents/MacOS/Cosmorama
+$A --report ~/projectes                             # què faria, sense tocar res
+mkdir /tmp/cosmo-prova && $A --selftest /tmp/cosmo-prova
+```
+
+## Altres apps de la família
+
+- [Panorama](https://github.com/Brothapps/panorama): el teu disc com un món que pots sobrevolar
+- [Diorama](https://github.com/Brothapps/diorama): l'Escriptori net amb un clic
+- [Sonorama](https://github.com/Brothapps/sonorama): el volum de cada app per separat
+- [Botview](https://github.com/Brothapps/botview): què fan els teus agents de programació
+
+## Col·laborar
+
+S'accepten incidències i pull requests.
+
+## Llicència
+
+[MIT](LICENSE)
