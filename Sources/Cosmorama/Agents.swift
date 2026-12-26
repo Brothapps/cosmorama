@@ -2,21 +2,24 @@ import CWalk
 import Foundation
 
 /// A coding agent that is open right now.
-struct Agent: Identifiable, Equatable { let pid: Int32, session: String, cwd: String, name: String, busy: Bool, codex: Bool; var id: Int32 { pid } }
+struct Agent: Identifiable, Equatable { let pid: Int32, session: String, cwd: String, name: String, busy: Bool, codex: Bool; var asks = false; var id: Int32 { pid } }
 
 enum Agents {
     static var home = NSHomeDirectory()
-    private struct Card: Decodable { let pid: Int32, sessionId: String, cwd: String, startedAt: Double, name: String?, status: String? }
+    private struct Card: Decodable { let pid: Int32, sessionId: String, cwd: String, startedAt: Double, name: String?, status: String?, waitingFor: String? }
     static func isClaude(_ p: Proc) -> Bool { p.name == "claude" || p.path.contains("/claude/versions/") }
 
+    private static func cards() -> [Card] {
+        let dir = home + "/.claude/sessions"
+        return ((try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? []).filter { $0.hasSuffix(".json") }.compactMap { f in
+            guard let d = FileManager.default.contents(atPath: dir + "/" + f), let c = try? JSONDecoder().decode(Card.self, from: d) else { return nil }
+            guard let s = Procs.start(of: c.pid), Double(s) / 1000 < c.startedAt + 60_000 else { return nil }; return c }       // closed, or its pid now belongs to somebody else
+    }
+    /// What each open Claude Code session is doing. Codex does not say.
+    static func moods() -> [String: Bells.Mood] { Dictionary(cards().map { ($0.sessionId, Bells.Mood($0.status, $0.waitingFor)) }, uniquingKeysWith: { a, _ in a }) }
     /// Claude Code keeps a card for each open session. A process without a card still counts, by the folder it stands in.
     static func live(_ ps: [Proc]) -> [Agent] {
-        let dir = home + "/.claude/sessions"; var out: [Agent] = []
-        for f in (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [] where f.hasSuffix(".json") {
-            guard let d = FileManager.default.contents(atPath: dir + "/" + f), let c = try? JSONDecoder().decode(Card.self, from: d) else { continue }
-            guard let s = Procs.start(of: c.pid), Double(s) / 1000 < c.startedAt + 60_000 else { continue }       // closed, or its pid now belongs to somebody else
-            out.append(Agent(pid: c.pid, session: c.sessionId, cwd: c.cwd, name: c.name ?? "Claude", busy: c.status == "busy", codex: false))
-        }
+        var out = cards().map { c in Agent(pid: c.pid, session: c.sessionId, cwd: c.cwd, name: c.name ?? "Claude", busy: c.status == "busy", codex: false, asks: Bells.Mood(c.status, c.waitingFor) == .asks) }
         for p in ps where !out.contains(where: { $0.pid == p.id.pid }) {
             guard let w = p.cwd, w != "/", w != home else { continue }; let codex = p.name == "codex" && !p.args.contains("app-server")
             if codex || isClaude(p) { out.append(Agent(pid: p.id.pid, session: "", cwd: w, name: codex ? "Codex" : "Claude", busy: true, codex: codex)) }

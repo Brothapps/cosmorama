@@ -50,7 +50,11 @@ A switch in the window and in the menu bar, off by default. Every minute it chec
 
 It leaves open sessions alone, as well as projects with an agent or process inside. If it cannot tell whose a folder is, only you can remove it. Undoing a clean-up also stops the autopilot.
 
-The autopilot is new: so far it has cleaned test folders only, and has been run on real ones without deleting anything.
+The History tab lists every clean-up: when, who did it, what went and how big it was, plus the free disk space and the memory in use before and after. Stopped processes are listed too. It keeps 90 days, on your Mac only.
+
+## Sounds
+
+In the Agents tab you can switch on a sound for when an agent finishes and another for when it needs you: a permission or a question. Both are off by default, and you choose which sound. They work with Claude Code only, while Cosmorama is open.
 
 ## Install
 

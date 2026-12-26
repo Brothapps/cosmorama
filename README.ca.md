@@ -50,7 +50,11 @@ Un interruptor, a la finestra i a la barra de menús, que ve apagat. Cada minut 
 
 No toca les sessions obertes ni els projectes amb un agent o un procés a dins. Si no se sap de qui és una carpeta, només la pots treure tu. Desfer una neteja també atura el pilot. L'espera d'una hora es pot canviar a «Regles».
 
-El pilot és nou: de moment només ha netejat carpetes de prova, i sobre carpetes reals s'ha executat sense esborrar res.
+La pestanya «Historial» recull cada neteja: quan, qui l'ha feta, què ha tret i quant ocupava, amb l'espai lliure del disc i la memòria en ús d'abans i de després. També hi surten els processos aturats. Es guarda 90 dies i només al teu Mac.
+
+## Sons
+
+A la pestanya «Agents» pots activar un so per quan un agent acaba i un altre per quan et necessita: un permís o una pregunta. Tots dos venen apagats, i tries quin so vols. Només funcionen amb Claude Code, i mentre Cosmorama és obert.
 
 ## Instal·lar
 

@@ -19,7 +19,10 @@ import SwiftUI
     @Published private(set) var message: String?
     @Published private(set) var held: [Held] = []
     @Published private(set) var undoUntil: Date?
-    @Published private(set) var log: [Record]
+    @Published private(set) var rounds: [Round]
+    @Published private(set) var health: Health?
+    let bell: Bell
+    private let diary: Diary; private var heldRound: UUID?
     @Published private(set) var forcing: Set<Proc.ID> = []
     /// Tells the scene which planets are being emptied (or filled back)
     @Published private(set) var meal: (id: Int, projects: Set<String>, back: Bool) = (0, [], false)
@@ -50,13 +53,13 @@ import SwiftUI
         self.store = store; self.support = support; self.undoTime = undoTime; sizes = Sizes(support.appendingPathComponent("mides.json"))
         roots = store.stringArray(forKey: "roots") ?? []; off = Set((store.stringArray(forKey: "off") ?? []).compactMap(Junk.init)); locked = Set(store.stringArray(forKey: "locked") ?? [])
         days = store.object(forKey: "days") as? Int ?? 14; minutes = store.object(forKey: "minutes") as? Int ?? 60; autoDisk = store.bool(forKey: "autoDisk"); autoProcs = store.bool(forKey: "autoProcs"); pilot = store.bool(forKey: "pilot"); quiet = store.object(forKey: "quiet") as? Int ?? 60
-        log = (try? JSONDecoder().decode([Record].self, from: Data(contentsOf: support.appendingPathComponent("historial.json")))) ?? []
+        bell = Bell(store); diary = Diary(support); rounds = diary.load(byPilot: store.object(forKey: "autoDisk") == nil)
         let r = roots + Self.extra; if !Self.readOnly { Task.detached(priority: .background) { r.forEach(Cleaner.purgeLeftovers) } }
-        look(); pace(); awake(); if !roots.isEmpty { scan() }
+        bell.changed = { [weak self] in self?.awake() }; look(); pace(); awake(); if !roots.isEmpty { scan() }
     }
     private func pace() { timer?.invalidate(); let s = watched ? 5.0 : 30; timer = Timer.scheduledTimer(withTimeInterval: s, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.beat() } }; timer?.tolerance = s * 0.2 }
     /// Without this macOS puts a windowless app to sleep and the minute stretches.
-    private func awake() { if pilot, nap == nil { nap = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Pilot automàtic") } else if !pilot, let n = nap { ProcessInfo.processInfo.endActivity(n); nap = nil } }
+    private func awake() { let need = pilot || !bell.on.isEmpty; if need, nap == nil { nap = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Vigila els agents") } else if !need, let n = nap { ProcessInfo.processInfo.endActivity(n); nap = nil } }
     private func beat() { look(); if pilot || watched, lastPulse.map({ Date().timeIntervalSince($0) >= 55 }) ?? true { pulse() }; if let l = lastScan, Date().timeIntervalSince(l) > 1800, !ProcessInfo.processInfo.isLowPowerModeEnabled { scan() } }
 
     // ── Workspaces ──
@@ -81,7 +84,8 @@ import SwiftUI
         let free = p.busy == nil && Agents.at(p.path, agents) == nil && Date().timeIntervalSince(p.touched) >= Double(quiet) * 60; return free ? i : i.filter { $0.kind == .worktree }
     }
     var pilotBytes: Int64 { projects.reduce(0) { $0 + forPilot($1).reduce(0) { $0 + $1.bytes } } }
-    var pilotToday: Int64 { log.filter { $0.auto && Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.bytes } }
+    var pilotToday: Int64 { rounds.filter { $0.by == .pilot && !$0.memory && Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.freed } }
+    var pilotLast: Round? { rounds.last { $0.by == .pilot && !$0.undone } }
     var shown: [Project] { projects.filter { !items($0).isEmpty }.sorted { bytes($0) > bytes($1) } }
     var total: Int64 { projects.reduce(0) { $0 + bytes($1) } }
     var readyBytes: Int64 { projects.reduce(0) { $0 + ready($1).reduce(0) { $0 + $1.bytes } } }
@@ -90,10 +94,10 @@ import SwiftUI
 
     // ── Looking ──
     func look() {
-        let f = processes; let r = roots, m = minutes, ag = agents; var a = activity
-        Task { let (w, b) = await Task.detached(priority: .utility) { () -> ([Worker], Activity) in let ps = f(); a.note(ps); return (a.workers(ps, roots: r, minutes: m, agents: ag), a) }.value
+        let f = processes; let r = roots, m = minutes, ag = agents, eye = watched ? disk : nil; var a = activity
+        Task { let (w, b, h) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, Health?) in let ps = f(); a.note(ps); return (a.workers(ps, roots: r, minutes: m, agents: ag), a, eye.map(Health.read)) }.value; if let h { see(h) }
             activity = b; if workers != w { workers = w }; forcing = forcing.filter { i in w.contains { $0.root == i } }
-            if autoProcs || pilot { for x in w where x.gate == .ready && (asked[x.root].map { Date().timeIntervalSince($0) > 600 } ?? true) { asked[x.root] = Date(); stop(x) } } }
+            if autoProcs || pilot { for x in w where x.gate == .ready && (asked[x.root].map { Date().timeIntervalSince($0) > 600 } ?? true) { asked[x.root] = Date(); stop(x, by: pilot ? .pilot : .days) } } }
     }
     func scan() {
         guard !roots.isEmpty else { return }; if scanning { again = true; return }; scanning = true; progress = 0; let first = projects.isEmpty; let rs = roots, f = processes, sz = sizes, ow = owners, me2 = memo, q = Double(quiet) * 60
@@ -135,7 +139,9 @@ import SwiftUI
     }
     /// Never cuts short the minute somebody has to undo what was done before.
     private func fly() { guard pilot, held.isEmpty else { return }; take(projects.compactMap { p in let i = forPilot(p); return i.isEmpty ? nil : (p, i) }, who: .pilot(Double(quiet) * 60)) }
-    private func space() { if let r = roots.first, let v = try? URL(fileURLWithPath: r).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]), let n = v.volumeAvailableCapacityForImportantUsage { free = n } }
+    private var disk: String { roots.first ?? NSHomeDirectory() }
+    private func see(_ h: Health) { if health != h { health = h }; if free != h.diskFree { free = h.diskFree } }
+    private func space() { let d = disk; Task { see(await Task.detached(priority: .utility) { Health.read(d) }.value) } }
 
     // ── Acting ──
     func cleanReady() { take(projects.compactMap { p in let i = ready(p); return i.isEmpty ? nil : (p, i) }, who: .hand) }
@@ -143,40 +149,49 @@ import SwiftUI
     func clean(_ p: Project, only: Set<String>) { take([(p, possible(p).filter { only.contains($0.path) })], who: .hand) }
     private func sweep() { take(projects.compactMap { p in let i = ready(p); return i.isEmpty ? nil : (p, i) }, who: .days(days)) }
     private func take(_ what: [(Project, [Item])], who: Who) {
-        let jobs = what.flatMap { p, i in i.sorted { $0.path.count > $1.path.count }.map { (p, $0) } }; guard !Self.readOnly, !jobs.isEmpty, !working else { return }; working = true; let mine = roots, rs = roots + Self.extra, never = locked, ow = owners, q = Double(quiet) * 60, byHand = who.byHand; message = nil
+        let jobs = what.flatMap { p, i in i.sorted { $0.path.count > $1.path.count }.map { (p, $0) } }; guard !Self.readOnly, !jobs.isEmpty, !working else { return }; working = true; let mine = roots, rs = roots + Self.extra, never = locked, ow = owners, q = Double(quiet) * 60, byHand = who.byHand, d = disk; message = nil
         Task {
-            let r = await Task.detached(priority: .userInitiated) { () -> ([Held], [String]) in
-                var ok: [Held] = [], no: [String] = []
+            let r = await Task.detached(priority: .userInitiated) { () -> ([Held], [String], Health) in
+                let before = Health.read(d); var ok: [Held] = [], no: [String] = []
                 for (p, i) in jobs { guard !never.contains(p.path), let root = rs.first(where: { p.path.hasPrefix($0 + "/") }) else { continue }; do { ok.append(try Cleaner.take(i, project: p.path, root: root, who: who, owners: ow, roots: mine, quiet: q)) } catch { no.append("\(p.name): \((error as? Refusal)?.why ?? "\(error)")") } }
-                return (ok, no) }.value; working = false
+                return (ok, no, before) }.value; working = false
             if !r.0.isEmpty {
                 finish()                                              // an earlier batch no longer waits
                 held = r.0; let gone = Set(r.0.map(\.original)); meal = (meal.id + 1, Set(r.0.map(\.project)), false)
                 for k in projects.indices { projects[k].items.removeAll { i in gone.contains(i.path) || gone.contains { i.path.hasPrefix($0 + "/") } } }
                 undoUntil = Date().addingTimeInterval(undoTime); let t = undoTime
-                log.append(contentsOf: r.0.map { Record(date: Date(), project: Project(path: $0.project, items: [], touched: .distantPast, busy: nil).name, kind: $0.item.kind, bytes: $0.item.bytes, auto: !byHand) }); save()
+                let round = Round(by: .init(who), parts: r.0.map { h in .init(path: h.original, project: Project(path: h.project, items: [], touched: .distantPast, busy: nil).name, label: h.item.kind.label, name: h.item.title ?? String(h.original.dropFirst(h.project.count + 1)), bytes: h.item.bytes, fate: .held) }, before: r.2); heldRound = round.id; rounds.append(round); save()
                 purge = Task { try? await Task.sleep(nanoseconds: UInt64(t * 1e9)); if !Task.isCancelled { finish() } }
             }
             if let f = r.1.first, byHand || r.0.isEmpty && autoDisk { message = r.1.count == 1 ? "No s'ha tocat \(f)." : "No s'han tocat \(r.1.count) carpetes. \(f)." }
         }
     }
-    private func save() { log = Array(log.suffix(500)); try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true); try? JSONEncoder().encode(log).write(to: support.appendingPathComponent("historial.json"), options: .atomic) }
+    private func save() { rounds = Diary.trim(rounds); diary.save(rounds) }
+    private func settle(_ id: UUID?, _ after: Health? = nil, _ fate: (Round.Part) -> Round.Fate) { guard let k = rounds.firstIndex(where: { $0.id == id }) else { return }; rounds[k].settle(fate); if let after { rounds[k].after = after }; save() }
     var heldBytes: Int64 { held.reduce(0) { $0 + $1.item.bytes } }
     func undo() {
-        guard !held.isEmpty, !working else { return }; working = true; purge?.cancel(); let h = held; held = []; undoUntil = nil
-        Task { let back = await Task.detached(priority: .userInitiated) { h.filter { Cleaner.putBack($0) } }.value; working = false
+        guard !held.isEmpty, !working else { return }; working = true; purge?.cancel(); let h = held, id = heldRound; held = []; undoUntil = nil
+        Task { let back = await Task.detached(priority: .userInitiated) { h.reversed().filter { Cleaner.putBack($0) } }.value; working = false      // the last one taken first: a worktree before what was inside it
             meal = (meal.id + 1, Set(back.map(\.project)), true); for x in back { if let k = projects.firstIndex(where: { $0.path == x.project }) { projects[k].items.append(x.item); projects[k].items.sort { $0.bytes > $1.bytes } } }
-            log.removeLast(min(log.count, h.count)); save(); let stuck = h.filter { x in !back.contains(x) }; if !stuck.isEmpty { message = "\(stuck.count) ja s'havien tornat a crear i es queden com estan."; let s = stuck; Task.detached(priority: .utility) { s.forEach { _ = Cleaner.purge($0) } } }
+            let home = Set(back.map(\.original)); settle(id) { home.contains($0.path) ? .back : .gone }; let stuck = h.filter { x in !back.contains(x) }; if !stuck.isEmpty { message = "\(stuck.count) ja s'havien tornat a crear i es queden com estan."; let s = stuck; Task.detached(priority: .utility) { s.forEach { _ = Cleaner.purge($0) } } }
             if pilot { pilot = false; message = "He aturat el pilot automàtic perquè has desfet l'última neteja." } else if autoDisk { autoDisk = false; message = "He aturat la neteja automàtica perquè has desfet l'última." } }
     }
     /// Really deletes what is being held.
-    func finish() { purge?.cancel(); guard !held.isEmpty else { return }; let h = held; held = []; undoUntil = nil; Task { let bad = await Task.detached(priority: .utility) { h.filter { !Cleaner.purge($0) }.count }.value; if bad > 0 { message = "\(bad) carpetes no s'han pogut esborrar del tot." }; space() } }
-    func finishNow() { purge?.cancel(); held.forEach { _ = Cleaner.purge($0) }; held = [] }
+    func finish() { purge?.cancel(); guard !held.isEmpty else { return }; let h = held, id = heldRound, d = disk; held = []; undoUntil = nil
+        // The disk takes a moment to give the room back
+        Task { let (bad, after) = await Task.detached(priority: .utility) { () -> (Set<String>, Health) in let bad = Set(h.filter { !Cleaner.purge($0) }.map(\.original)); try? await Task.sleep(nanoseconds: 700_000_000); return (bad, Health.read(d)) }.value
+            if !bad.isEmpty { message = "\(bad.count) carpetes no s'han pogut esborrar del tot." }; settle(id, after) { bad.contains($0.path) ? .failed : .gone }; see(after) } }
+    func finishNow() { purge?.cancel(); guard !held.isEmpty else { return }; let bad = Set(held.filter { !Cleaner.purge($0) }.map(\.original)); held = []; settle(heldRound, Health.read(disk)) { bad.contains($0.path) ? .failed : .gone } }
 
-    func stop(_ w: Worker) {
-        guard !Self.readOnly, w.gate.allowed else { return }; let force = forcing.contains(w.root); guard Procs.terminate(w.root, force: force) else { look(); return }
-        Task { try? await Task.sleep(nanoseconds: 3_000_000_000); if Procs.alive(w.root) { forcing.insert(w.root) }; look() }
+    func stop(_ w: Worker, by: Round.By = .hand) {
+        guard !Self.readOnly, w.gate.allowed else { return }; let force = forcing.contains(w.root), d = disk, before = Health.read(d); guard Procs.terminate(w.root, force: force) else { look(); return }
+        Task { try? await Task.sleep(nanoseconds: 3_000_000_000); if Procs.alive(w.root) { forcing.insert(w.root) } else { stopped(w, by, before, await Task.detached(priority: .utility) { Health.read(d) }.value) }; look() }
     }
-    func stopIdle() { workers.filter { $0.gate == .ready }.forEach(stop) }
+    /// Several stopped together are told as one.
+    private func stopped(_ w: Worker, _ by: Round.By, _ before: Health, _ after: Health) {
+        let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.tool.label, bytes: Int64(w.memory), fate: .gone); see(after)
+        if let k = rounds.indices.last, rounds[k].memory, rounds[k].by == by, Date().timeIntervalSince(rounds[k].date) < 10 { rounds[k].parts.append(p); rounds[k].after = after } else { rounds.append(Round(by: by, memory: true, parts: [p], before: before, after: after)) }; save()
+    }
+    func stopIdle() { workers.filter { $0.gate == .ready }.forEach { stop($0) } }
 }
 func size(_ n: Int64) -> String { if n >= 1_000_000_000 { let g = Double(n) / 1e9; return String(format: g >= 100 ? "%.0f GB" : "%.1f GB", locale: Locale(identifier: "ca"), g) }; let f = ByteCountFormatter(); f.countStyle = .file; f.allowedUnits = n >= 1_000_000_000 ? .useGB : n >= 1_000_000 ? .useMB : .useKB; return f.string(fromByteCount: n) }
