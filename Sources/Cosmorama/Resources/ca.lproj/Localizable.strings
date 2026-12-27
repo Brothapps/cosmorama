@@ -50,8 +50,10 @@
 "Atura processos oblidats" = "Atura processos oblidats";
 "Atura'ls" = "Atura'ls";
 "Avisa'm amb un so" = "Avisa'm amb un so";
+"Avisa'm de versions noves" = "Avisa'm de versions noves";
 "Avui" = "Avui";
 "Avui ha alliberat %@." = "Avui ha alliberat %@.";
+"Baixa la versió %@" = "Baixa la versió %@";
 "Build de %@" = "Build de %@";
 "Build de no se sap què" = "Build de no se sap què";
 "Builds d'EAS" = "Builds d'EAS";
@@ -197,6 +199,7 @@
 "Surt de Cosmorama" = "Surt de Cosmorama";
 "Sí, allibera %@" = "Sí, allibera %@";
 "Tanca" = "Tanca";
+"Tens l'última versió" = "Tens l'última versió";
 "Torna a mirar" = "Torna a mirar";
 "Torna-la a obrir" = "Torna-la a obrir";
 "Tot és a la seva branca de git" = "Tot és a la seva branca de git";

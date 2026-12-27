@@ -5,7 +5,7 @@
 
 <p align="center"><a href="https://buy.stripe.com/eVq28qdPi7Mh9o56DX24000"><img src="assets/coffee.ca.svg" width="278" alt="Convida'ns a un cafè"></a></p>
 
-<p align="center"><img src="assets/autopilot.png" width="860" alt="Projectes com a planetes al voltant d'un forat negre"></p>
+<p align="center"><img src="assets/ca/swallow.png" width="860" alt="Un forat negre s'empassa les restes d'uns quants projectes"></p>
 
 Cada projecte és un planeta: com més gran i més vermell, més espai s'hi pot recuperar. En alliberar-lo, un forat negre s'empassa les deixalles.
 
@@ -29,7 +29,7 @@ També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona
 
 ## Què només treu si ho demanes tu
 
-<p align="center"><img src="assets/choose.png" width="760" alt="Triar quines carpetes d'un projecte es treuen"></p>
+<p align="center"><img src="assets/ca/choose.png" width="760" alt="Triar quines carpetes d'un projecte es treuen"></p>
 
 - Projectes on has treballat fa poc (14 dies, es pot canviar).
 - `node_modules` sense lockfile, carpetes que no són al `.gitignore` i compilacions amb un instal·lador acabat (`.apk`, `.ipa`…).
@@ -38,9 +38,11 @@ En obrir un projecte pots triar una per una les carpetes que vols treure.
 
 **Tot es torna a comprovar just abans d'actuar. Durant un minut es pot desfer; després s'esborra del tot, sense passar per la Paperera.**
 
-Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. Cosmorama no es connecta a internet.
+Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. L'única connexió que fa: un cop al dia pregunta a GitHub si hi ha una versió nova, sense enviar res sobre tu, i ho pots desactivar al menú de l'app.
 
 ## Pilot automàtic
+
+<p align="center"><img src="assets/ca/autopilot.png" width="860" alt="Projectes com a planetes al voltant d'un forat negre"></p>
 
 Un interruptor, a la finestra i a la barra de menús, que ve apagat. Cada minut mira quins agents (Claude Code, Codex) hi ha oberts i recull el que han deixat els que ja han marxat:
 

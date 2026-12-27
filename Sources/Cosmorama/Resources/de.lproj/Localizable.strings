@@ -50,8 +50,10 @@
 "Atura processos oblidats" = "Vergessene Prozesse stoppen";
 "Atura'ls" = "Stoppen";
 "Avisa'm amb un so" = "Mit einem Ton melden";
+"Avisa'm de versions noves" = "Über neue Versionen informieren";
 "Avui" = "Heute";
 "Avui ha alliberat %@." = "Heute hat er %@ freigegeben.";
+"Baixa la versió %@" = "Version %@ laden";
 "Build de %@" = "Build von %@";
 "Build de no se sap què" = "Build eines unbekannten Projekts";
 "Builds d'EAS" = "EAS-Builds";
@@ -197,6 +199,7 @@
 "Surt de Cosmorama" = "Cosmorama beenden";
 "Sí, allibera %@" = "Ja, %@ freigeben";
 "Tanca" = "Schließen";
+"Tens l'última versió" = "Du hast die neueste Version";
 "Torna a mirar" = "Erneut prüfen";
 "Torna-la a obrir" = "Neu öffnen";
 "Tot és a la seva branca de git" = "Alles ist in seinem git-Branch";

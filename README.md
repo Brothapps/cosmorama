@@ -5,7 +5,7 @@
 
 <p align="center"><a href="https://buy.stripe.com/eVq28qdPi7Mh9o56DX24000"><img src="assets/coffee.svg" width="236" alt="Buy us a coffee"></a></p>
 
-<p align="center"><img src="assets/autopilot.png" width="860" alt="Projects as planets around a black hole"></p>
+<p align="center"><img src="assets/swallow.png" width="860" alt="A black hole swallowing the leftovers of several projects"></p>
 
 Each project is a planet: the bigger and redder it is, the more space you can recover. When you free it, a black hole swallows the leftovers.
 
@@ -38,9 +38,11 @@ Open a project to choose its folders one by one.
 
 **Everything is checked again right before acting. You have one minute to undo; after that, files are deleted for good, without going through the Trash.**
 
-Sizes are the space you would really get back: data shared with other folders is not counted. Cosmorama makes no network connections.
+Sizes are the space you would really get back: data shared with other folders is not counted. Its only connection: once a day it asks GitHub whether there is a new version, without sending anything about you, and you can turn that off in its menu.
 
 ## Autopilot
+
+<p align="center"><img src="assets/autopilot.png" width="860" alt="Projects as planets around a black hole"></p>
 
 A switch in the window and in the menu bar, off by default. Every minute it checks which agents (Claude Code, Codex) are open and picks up after the ones that have left:
 

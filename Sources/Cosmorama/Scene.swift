@@ -23,6 +23,9 @@ final class SceneView: MTKView, MTKViewDelegate {
     private var queue: MTLCommandQueue!, sky: MTLRenderPipelineState!, planet: MTLRenderPipelineState!, part: MTLRenderPipelineState!, partBuf: MTLBuffer?, partCount = 0
     private let born = CACurrentMediaTime(); private var last = 0.0, feed: Float = 0, hover: String?, laid = CGSize.zero, mealSeen = 0, model: Model, key = "", settled = false
     private(set) var frames = 0
+    /// In sight while you work in another app: the hole turns slowly, so fewer pictures look the same and cost a third. Tests never come to the front, so they ask for it with `--calm`.
+    private static let asked = CommandLine.arguments.contains("--calm")
+    private static var calm: Bool { Model.testing ? asked : !NSApp.isActive || ProcessInfo.processInfo.isLowPowerModeEnabled }
     static var gpu = 0.0        // seconds of graphics work, only counted while testing
     private var holeAt: SIMD2<Float> { [Float(bounds.width) / 2, Float(bounds.height) / 2] }; private var holeR: Float { Float(min(bounds.width, bounds.height)) * 0.072 }
 
@@ -97,7 +100,7 @@ final class SceneView: MTKView, MTKViewDelegate {
         for i in bodies.indices { let slow: Float = bodies[i].eat != nil && !bodies[i].back ? 0.35 : 1; let old = bodies[i].pos; bodies[i].pos += (bodies[i].goal - old) * k; bodies[i].r += (bodies[i].goalR - bodies[i].r) * k * slow; bodies[i].dim += (bodies[i].goalDim - bodies[i].dim) * k; if simd_distance(old, bodies[i].goal) > 0.3 { moved = true }
             if let t = bodies[i].eat { if now - t > eatTime { bodies[i].eat = nil; ended = true } else { eating = true } } }
         if ended { key = "" }; if moved || !settled { labels(); settled = !moved }
-        feed += ((eating ? 1 : 0) - feed) * (1 - exp(-dt * 3)); let want = eating || moved ? 120 : 60; if preferredFramesPerSecond != want { preferredFramesPerSecond = want }
+        feed += ((eating ? 1 : 0) - feed) * (1 - exp(-dt * 3)); let want = eating || moved ? 120 : Self.calm ? 20 : 60; if preferredFramesPerSecond != want { preferredFramesPerSecond = want }
         var u = Uni(size: [Float(bounds.width), Float(bounds.height)], hole: holeAt, holeR: holeR, time: Float(now - born), scale: Float(drawableSize.width / bounds.width), feed: feed)
         let sel = MainActor.assumeIsolated { model.selected }
         var g = bodies.map { b -> GPlanet in let live = b.eat != nil ? b.was : b.bytes, c = Heat.rgb(live); return GPlanet(pos: b.pos, r: b.r, seed: b.seed, color: [c.x, c.y, c.z, live < 1_000_000 ? 1 : 0], dim: b.dim, eat: b.eat.map { Float(now - $0) } ?? -1, dir: b.back ? -1 : 1, hover: hover == b.id || sel == b.id ? 1 : 0) }

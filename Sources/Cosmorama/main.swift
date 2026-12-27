@@ -19,6 +19,7 @@ final class Host<V: View>: NSHostingView<V> { override func acceptsFirstMouse(fo
         else { model = Model(store: .standard, support: sup) }
         scene = SceneView(model)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        Updates.shared.start(window)
         window.title = "Cosmorama"; window.titlebarAppearsTransparent = true; window.titleVisibility = .hidden; window.isReleasedWhenClosed = false; window.minSize = NSSize(width: 900, height: 600); window.setFrameAutosaveName(quiet ? "" : "main"); window.backgroundColor = NSColor(back); window.delegate = self
         let h = Host(rootView: MainView(m: model, scene: scene, choose: { [weak self] in self?.choose() })); h.sizingOptions = []; h.safeAreaRegions = []; window.contentView = h; if quiet || !window.setFrameUsingName("main") { window.setContentSize(NSSize(width: 1180, height: 760)); window.center() }
         panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -66,7 +67,7 @@ final class Host<V: View>: NSHostingView<V> { override func acceptsFirstMouse(fo
     private func menu() {
         let main = NSMenu(); func add(_ t: String, _ it: [NSMenuItem]) { let i = NSMenuItem(), s = NSMenu(title: t); it.forEach(s.addItem); i.submenu = s; main.addItem(i) }
         func mk(_ t: String, _ a: Selector, _ k: String, _ mine: Bool = false) -> NSMenuItem { let i = NSMenuItem(title: t, action: a, keyEquivalent: k); if mine { i.target = self }; return i }
-        add("Cosmorama", [Links.shared.aboutItem, .separator(), mk(L("Amaga Cosmorama"), #selector(NSApplication.hide(_:)), "h"), mk(L("Surt de Cosmorama"), #selector(NSApplication.terminate(_:)), "q")])
+        add("Cosmorama", [Links.shared.aboutItem] + Updates.shared.items + [.separator(), mk(L("Amaga Cosmorama"), #selector(NSApplication.hide(_:)), "h"), mk(L("Surt de Cosmorama"), #selector(NSApplication.terminate(_:)), "q")])
         add(L("Neteja"), [mk(L("Torna a mirar"), #selector(scan), "r", true), mk(L("Afegeix una carpeta de treball…"), #selector(choose), "o", true)])
         add(L("Idioma"), LanguageMenu.shared.items); add(L("Finestra"), [mk(L("Tanca"), #selector(NSWindow.performClose(_:)), "w"), mk(L("Minimitza"), #selector(NSWindow.performMiniaturize(_:)), "m")]); add(L("Ajuda"), Links.shared.items); NSApp.mainMenu = main
     }

@@ -50,8 +50,10 @@
 "Atura processos oblidats" = "放置されたプロセスを停止";
 "Atura'ls" = "停止";
 "Avisa'm amb un so" = "サウンドで知らせる";
+"Avisa'm de versions noves" = "新しいバージョンを知らせる";
 "Avui" = "今日";
 "Avui ha alliberat %@." = "今日は%@を解放しました。";
+"Baixa la versió %@" = "バージョン%@をダウンロード";
 "Build de %@" = "%@のビルド";
 "Build de no se sap què" = "不明なプロジェクトのビルド";
 "Builds d'EAS" = "EASビルド";
@@ -197,6 +199,7 @@
 "Surt de Cosmorama" = "Cosmoramaを終了";
 "Sí, allibera %@" = "はい、%@を解放";
 "Tanca" = "閉じる";
+"Tens l'última versió" = "最新バージョンです";
 "Torna a mirar" = "もう一度確認";
 "Torna-la a obrir" = "開き直す";
 "Tot és a la seva branca de git" = "すべてgitのブランチにあります";
