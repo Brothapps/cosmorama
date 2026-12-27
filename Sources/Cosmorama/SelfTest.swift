@@ -88,6 +88,8 @@ import SwiftUI
         check(Updates.newer("1.0.10", than: "1.0.9") && !Updates.newer("1.0.2", than: "1.0.2") && !Updates.newer("1.0.1", than: "1.0.2") && !Updates.newer("x", than: "1"), "only a higher number is a new version")
         do { let d = "app.panorama.selftest.language"; LanguageMenu.choose("ja", d); let ja = LanguageMenu.chosen(d); LanguageMenu.choose(nil, d); check(ja == "ja" && LanguageMenu.chosen(d) == nil, "the chosen language is kept, and forgotten when asked") }
         let m = d.model!, win = d.window!, watch = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in print("FAIL took the focus") }; defer { _ = watch }
+        // A panel can take the keyboard without its app ever becoming active
+        let keys = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { _ in print("FAIL took the keyboard") }; defer { _ = keys }
         guard fm.fileExists(atPath: root), !fm.fileExists(atPath: w), root.contains("cosmo-") else { print("Give me a new folder named cosmo-…"); exit(1) }
         win.setContentSize(NSSize(width: 1180, height: 860)); UserDefaults.standard.removePersistentDomain(forName: Self.suite); await wait(0.8); if args.contains("pilot") { await pilot(m, win); UserDefaults.standard.removePersistentDomain(forName: Self.suite); exit(0) }; check(m.roots.isEmpty, "starts by asking for a folder"); snap(win, "0-inici")
         node("vell"); node("nou", 2000, days: 0); node("obert", 2500); node("sense-lock", 900, lock: false); node("no ignorat", 700, ignore: "res\n"); node("ñ d'accents", 1500); node("tancat", 1200)
