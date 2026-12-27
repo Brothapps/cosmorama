@@ -9,7 +9,7 @@
 
 Cada projecte és un planeta: com més gran i més vermell, més espai s'hi pot recuperar. En alliberar-lo, un forat negre s'empassa les deixalles.
 
-Segueix l'idioma del Mac: català, castellà, anglès, francès, alemany o japonès, i anglès per a la resta. Les imatges són de les carpetes de prova, i per això les mides són petites.
+Segueix l'idioma del Mac: català, castellà, anglès, francès, alemany o japonès, i anglès per a la resta. Al menú Idioma de l'app en pots triar un altre. Les imatges són de les carpetes de prova, i per això les mides són petites.
 
 ## Què pot treure
 

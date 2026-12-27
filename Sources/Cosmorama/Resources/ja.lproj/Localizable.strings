@@ -60,6 +60,7 @@
 "Cada minut neteja el que deixen els agents." = "エージェントが残したものを1分ごとに片付けます。";
 "Cada minut neteja el que deixen els agents. Ara trauria %@." = "エージェントが残したものを1分ごとに片付けます。今なら%@を削除します。";
 "Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes." = "エージェントが残したものを1分ごとに削除します。対象は、終了したセッションのフォルダ、未保存の作業がないworktree、放置されたEASビルド、コンパイル結果です。放置されたプロセスも停止します。開いているセッションやプロジェクトのnode_modulesには決して触れません。";
+"Cal tornar a obrir l'app per canviar l'idioma." = "言語を変更するには、アプリを開き直す必要があります。";
 "Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa." = "Metro、サーバ、Gradle、Kotlin、Watchmanは実行されていません。";
 "Cap agent obert ara." = "開いているエージェントはありません。";
 "Cap agent obert." = "開いているエージェントはありません。";
@@ -85,6 +86,7 @@
 "Dies" = "日数";
 "Disc" = "ディスク";
 "Disc:" = "ディスク:";
+"El del Mac" = "Macと同じ";
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "ディスクとメモリはMac全体の値なので、ほかのプログラムの動きも含まれます。履歴は90日間保存され、このMacの外に出ることはありません。";
 "El navegador en fa un de nou en obrir-se" = "ブラウザが次に開くときに作り直します";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "待機時間はCosmoramaが開いている間だけ数えます。動作中のものや、接続があるものは停止しません。";
@@ -127,6 +129,7 @@
 "Ho mira cada mitja hora mentre l'app és oberta." = "アプリが開いている間、30分ごとに確認します。";
 "I %lld més petites." = "ほかに小さいものが%lld件。";
 "I 1 més petita." = "ほかに小さいものが1件。";
+"Idioma" = "言語";
 "L'ha obert una sessió de Claude" = "Claudeのセッションが開いたものです";
 "La ruta no és la que s'esperava" = "パスが想定と異なります";
 "La sessió continua oberta" = "セッションはまだ開いています";
@@ -140,6 +143,7 @@
 "Mirant els projectes… %lld %%" = "プロジェクトを確認中… %lld%%";
 "Mode de mesura: no es toca res" = "計測モード: 何も変更しません";
 "Més gran i més vermell = més espai per recuperar. Apagat = no es toca ara." = "大きく赤いほど、取り戻せる容量が多くなります。暗いものには今は触れません。";
+"Més tard" = "あとで";
 "Neteja" = "クリーンアップ";
 "Neteja sola" = "自動クリーンアップ";
 "No" = "いいえ";
@@ -194,6 +198,7 @@
 "Sí, allibera %@" = "はい、%@を解放";
 "Tanca" = "閉じる";
 "Torna a mirar" = "もう一度確認";
+"Torna-la a obrir" = "開き直す";
 "Tot és a la seva branca de git" = "すべてgitのブランチにあります";
 "Treballant fa un moment" = "少し前まで動作していました";
 "Treu" = "取り除く";

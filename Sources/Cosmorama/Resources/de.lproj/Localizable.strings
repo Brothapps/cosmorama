@@ -60,6 +60,7 @@
 "Cada minut neteja el que deixen els agents." = "Räumt jede Minute auf, was Agenten hinterlassen.";
 "Cada minut neteja el que deixen els agents. Ara trauria %@." = "Räumt jede Minute auf, was Agenten hinterlassen. Jetzt wären es %@.";
 "Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes." = "Entfernt jede Minute, was Agenten hinterlassen haben: Ordner geschlossener Sitzungen, Worktrees ohne offene Änderungen, verwaiste EAS-Builds und Kompilate. Stoppt auch vergessene Prozesse. Offene Sitzungen und die node_modules deiner Projekte bleiben immer unberührt.";
+"Cal tornar a obrir l'app per canviar l'idioma." = "Die App muss neu geöffnet werden, um die Sprache zu ändern.";
 "Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa." = "Kein Metro, Server, Gradle, Kotlin oder Watchman aktiv.";
 "Cap agent obert ara." = "Gerade ist kein Agent offen.";
 "Cap agent obert." = "Kein Agent offen.";
@@ -85,6 +86,7 @@
 "Dies" = "Tage";
 "Disc" = "Festplatte";
 "Disc:" = "Festplatte:";
+"El del Mac" = "Wie der Mac";
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "Festplatte und Speicher gelten für den ganzen Mac, also zählt auch, was andere Programme tun. Der Verlauf wird 90 Tage aufbewahrt und verlässt diesen Mac nicht.";
 "El navegador en fa un de nou en obrir-se" = "Der Browser legt beim Öffnen einen neuen an";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "Die Ruhezeit zählt, solange Cosmorama offen ist. Nichts wird gestoppt, was arbeitet oder mit dem jemand verbunden ist.";
@@ -127,6 +129,7 @@
 "Ho mira cada mitja hora mentre l'app és oberta." = "Prüft alle 30 Minuten, solange die App offen ist.";
 "I %lld més petites." = "Und %lld kleinere.";
 "I 1 més petita." = "Und 1 kleinerer.";
+"Idioma" = "Sprache";
 "L'ha obert una sessió de Claude" = "Von einer Claude-Sitzung geöffnet";
 "La ruta no és la que s'esperava" = "Der Pfad ist nicht der erwartete";
 "La sessió continua oberta" = "Die Sitzung ist noch offen";
@@ -140,6 +143,7 @@
 "Mirant els projectes… %lld %%" = "Projekte werden angesehen… %lld %%";
 "Mode de mesura: no es toca res" = "Messmodus: Nichts wird angefasst";
 "Més gran i més vermell = més espai per recuperar. Apagat = no es toca ara." = "Größer und röter = mehr Platz zu gewinnen. Dunkel = bleibt vorerst unberührt.";
+"Més tard" = "Später";
 "Neteja" = "Aufräumen";
 "Neteja sola" = "Automatische Reinigung";
 "No" = "Nein";
@@ -194,6 +198,7 @@
 "Sí, allibera %@" = "Ja, %@ freigeben";
 "Tanca" = "Schließen";
 "Torna a mirar" = "Erneut prüfen";
+"Torna-la a obrir" = "Neu öffnen";
 "Tot és a la seva branca de git" = "Alles ist in seinem git-Branch";
 "Treballant fa un moment" = "War gerade noch aktiv";
 "Treu" = "Entfernen";

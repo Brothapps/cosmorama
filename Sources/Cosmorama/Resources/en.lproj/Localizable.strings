@@ -60,6 +60,7 @@
 "Cada minut neteja el que deixen els agents." = "Every minute it cleans up what agents leave behind.";
 "Cada minut neteja el que deixen els agents. Ara trauria %@." = "Every minute it cleans up what agents leave behind. Right now it would remove %@.";
 "Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes." = "Every minute it removes what agents have left behind: folders of closed sessions, worktrees with nothing pending, abandoned EAS builds and compiled files. It also stops forgotten processes. It never touches an open session or the node_modules of your projects.";
+"Cal tornar a obrir l'app per canviar l'idioma." = "The app has to reopen to change the language.";
 "Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa." = "No Metro, server, Gradle, Kotlin or Watchman running.";
 "Cap agent obert ara." = "No agents open right now.";
 "Cap agent obert." = "No agents open.";
@@ -85,6 +86,7 @@
 "Dies" = "Days";
 "Disc" = "Disk";
 "Disc:" = "Disk:";
+"El del Mac" = "Same as the Mac";
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "Disk and memory are for the whole Mac, so what other programs do counts too. The history is kept for 90 days and never leaves this Mac.";
 "El navegador en fa un de nou en obrir-se" = "The browser makes a new one when it opens";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "Idle time is counted while Cosmorama is open. Nothing that is working or has someone connected is stopped.";
@@ -127,6 +129,7 @@
 "Ho mira cada mitja hora mentre l'app és oberta." = "It checks every half hour while the app is open.";
 "I %lld més petites." = "And %lld smaller ones.";
 "I 1 més petita." = "And 1 smaller one.";
+"Idioma" = "Language";
 "L'ha obert una sessió de Claude" = "Opened by a Claude session";
 "La ruta no és la que s'esperava" = "The path is not the expected one";
 "La sessió continua oberta" = "The session is still open";
@@ -140,6 +143,7 @@
 "Mirant els projectes… %lld %%" = "Looking at your projects… %lld%%";
 "Mode de mesura: no es toca res" = "Measuring mode: nothing is touched";
 "Més gran i més vermell = més espai per recuperar. Apagat = no es toca ara." = "Bigger and redder = more space to recover. Dimmed = left alone for now.";
+"Més tard" = "Later";
 "Neteja" = "Clean Up";
 "Neteja sola" = "Automatic cleaning";
 "No" = "No";
@@ -194,6 +198,7 @@
 "Sí, allibera %@" = "Yes, free up %@";
 "Tanca" = "Close";
 "Torna a mirar" = "Look again";
+"Torna-la a obrir" = "Reopen";
 "Tot és a la seva branca de git" = "Everything is in its git branch";
 "Treballant fa un moment" = "Working a moment ago";
 "Treu" = "Remove";

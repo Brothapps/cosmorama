@@ -9,7 +9,7 @@
 
 Each project is a planet: the bigger and redder it is, the more space you can recover. When you free it, a black hole swallows the leftovers.
 
-It follows the language of your Mac: Catalan, Spanish, English, French, German or Japanese, and English for the rest. The pictures come from the test folders, so the sizes are small.
+It follows the language of your Mac: Catalan, Spanish, English, French, German or Japanese, and English for the rest. You can pick another one in the app's Language menu. The pictures come from the test folders, so the sizes are small.
 
 ## What it can remove
 
