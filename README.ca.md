@@ -60,7 +60,11 @@ A la pestanya «Agents» pots activar un so per quan un agent acaba i un altre p
 
 ## Instal·lar
 
-Encara no hi ha cap descàrrega: te la compiles tu, amb una sola ordre. Cal macOS 14 o posterior i les eines de Swift (`xcode-select --install`).
+**[Descarrega Cosmorama](https://github.com/Brothapps/cosmorama/releases/latest/download/Cosmorama.dmg)**, obre el fitxer i arrossega Cosmorama a Aplicacions. Cal macOS 14 o posterior, i va tant amb Apple Silicon com amb Intel. Està signada i revisada per Apple.
+
+### Compila-la tu
+
+Es fa amb una sola ordre. Cal macOS 14 o posterior i les eines de Swift (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/Brothapps/cosmorama.git
