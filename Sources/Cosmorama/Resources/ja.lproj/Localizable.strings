@@ -63,6 +63,7 @@
 "Cada minut neteja el que deixen els agents. Ara trauria %@." = "エージェントが残したものを1分ごとに片付けます。今なら%@を削除します。";
 "Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes." = "エージェントが残したものを1分ごとに削除します。対象は、終了したセッションのフォルダ、未保存の作業がないworktree、放置されたEASビルド、コンパイル結果です。放置されたプロセスも停止します。開いているセッションやプロジェクトのnode_modulesには決して触れません。";
 "Cal tornar a obrir l'app per canviar l'idioma." = "言語を変更するには、アプリを開き直す必要があります。";
+"Cancel·la" = "キャンセル";
 "Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa." = "Metro、サーバ、Gradle、Kotlin、Watchmanは実行されていません。";
 "Cap agent obert ara." = "開いているエージェントはありません。";
 "Cap agent obert." = "開いているエージェントはありません。";
@@ -195,6 +196,7 @@
 "Sessions de Claude" = "Claudeのセッション";
 "Sessió desconeguda" = "不明なセッション";
 "Si l'actives, ara trauria %@. Després, ho mira cada mitja hora." = "オンにすると、今すぐ%@を削除します。その後は30分ごとに確認します。";
+"Si només tanques la finestra, Cosmorama continua a la barra de menús." = "ウインドウを閉じるだけなら、Cosmoramaはメニューバーに残ります。";
 "So" = "サウンド";
 "Surt de Cosmorama" = "Cosmoramaを終了";
 "Sí, allibera %@" = "はい、%@を解放";
@@ -215,6 +217,7 @@
 "Un agent el té reservat" = "エージェントが確保しています";
 "Vigila %lld agents." = "%lld個のエージェントを見守っています。";
 "Vigila 1 agent." = "1個のエージェントを見守っています。";
+"Vols sortir de Cosmorama?" = "Cosmoramaを終了しますか？";
 "Worktrees d'agents" = "エージェントのworktree";
 "en coses que es poden tornar a generar" = "再生成できるデータ";
 "net" = "クリーン";
