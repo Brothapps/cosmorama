@@ -10,11 +10,14 @@
 "%@ i %lld més" = "%@ and %lld more";
 "%@ lliures" = "%@ free";
 "%@ lliures de %@" = "%@ free of %@";
+"%@, %lld %% de CPU" = "%@, %lld%% CPU";
 "%@, a mà" = "%@, by hand";
+"%@, dins d'una sessió oberta" = "%@, in an open session";
 "%@, esperant" = "%@, waiting";
 "%@, et necessita" = "%@, needs you";
 "%@, neteja sola" = "%@, automatic cleaning";
 "%@, pilot automàtic" = "%@, autopilot";
+"%@, port %@" = "%@, port %@";
 "%@, treballant" = "%@, working";
 "%@. No s'ha pogut esborrar del tot" = "%@. Couldn't be fully deleted";
 "%@. Recuperat" = "%@. Restored";
@@ -27,10 +30,12 @@
 "%lld min" = "%lld min";
 "%lld processos aturats" = "%lld processes stopped";
 "%lld processos oblidats" = "%lld forgotten processes";
+"%lld processos obsolets, a la pestanya Agents" = "%lld processes left behind, in the Agents tab";
 "(abans %@)" = "(was %@)";
 "1 carpeta no s'ha pogut esborrar del tot." = "1 folder couldn't be fully deleted.";
 "1 ja s'havia tornat a crear i es queda com està." = "1 had already been created again and stays as it is.";
 "1 procés oblidat" = "1 forgotten process";
+"1 procés obsolet, a la pestanya Agents" = "1 process left behind, in the Agents tab";
 "30 dies" = "30 days";
 "7 dies" = "7 days";
 "Acabat de crear" = "Just created";
@@ -72,6 +77,7 @@
 "Carpetes de sessions" = "Session folders";
 "Carpetes de treball" = "Work folders";
 "Carpetes temporals que cada sessió deixa enrere" = "Temporary folders each session leaves behind";
+"Chrome sense finestra" = "Headless Chrome";
 "Clons de %@" = "%@ clones";
 "Clons de Chrome" = "Chrome clones";
 "Codi a GitHub" = "Code on GitHub";
@@ -93,6 +99,8 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "Disk and memory are for the whole Mac, so what other programs do counts too. The history is kept for 90 days and never leaves this Mac.";
 "El navegador en fa un de nou en obrir-se" = "The browser makes a new one when it opens";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "Idle time is counted while Cosmorama is open. Nothing that is working or has someone connected is stopped.";
+"Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu." = "An agent started them over a day ago and they are still running. Only you can stop them.";
+"En marxa fa %lld d %lld h" = "Running for %lld d %lld h";
 "En ús: %@" = "In use: %@";
 "En ús: un procés" = "In use: a process";
 "Encara es pot desfer. S'esborra en" = "You can still undo it. Deleted in";
@@ -164,7 +172,9 @@
 "Oblidat fa %lld min" = "Forgotten for %lld min";
 "Obre en iniciar la sessió" = "Open at login";
 "Obre la finestra" = "Open the window";
+"Obsolets" = "Left behind";
 "On tens els projectes?" = "Where are your projects?";
+"Ordre d'un agent" = "Agent command";
 "Perfils de Chrome de proves" = "Test Chrome profiles";
 "Permet tocar-lo" = "Allow touching it";
 "Pilot automàtic" = "Autopilot";

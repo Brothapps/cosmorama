@@ -106,7 +106,7 @@ if args.first == "--report" {        // what would happen, touching nothing: --r
     for p in list { for t in Trees.folders(p) { print("  worktree \(t.dropFirst(root.count + 1))  \(Trees.gate(t, project: p, quiet: 3600, now).why ?? "SURT")") }; let l = Finder.look(p), why = seen.contains(p) ? Pilot.free(p, touched: l.touched, quiet: 3600, now) : "cap agent hi ha treballat fa poc"
         for (x, k) in l.found where Pilot.builds.contains(k) || x.contains(Trees.mark) { let s = cw_measure(x), g = Finder.gate(x, k, project: p, product: s.product); if s.bytes < 1_000_000 { continue }; if why == nil && g == .ready { fly += Int64(s.bytes) }; print("  \(why == nil && g == .ready ? "SURT " : "queda") \(size(Int64(s.bytes)))  \(x.dropFirst(root.count + 1))  \(why ?? g.why ?? "")") } }
     print("El pilot trauria \(size(fly))\n")
-    var a = Activity(); a.note(ps); for w in a.workers(ps, roots: [root], minutes: 60) { print("PROCÉS \(w.tool.label) pid \(w.root.pid) \(w.project ?? "-") \(size(Int64(w.memory)))  \(w.gate.why ?? "")") }
+    var a = Activity(); a.note(ps); for w in a.workers(ps, roots: [root], minutes: 60) { print("\(w.stale ? "OBSOLET" : "PROCÉS") \(w.title) pid \(w.root.pid) \(w.project ?? "-") \(size(Int64(w.memory)))  \(w.gate.why ?? "")") }
     print("TOTAL \(size(sum)) propi, \(size(big)) aparent; ara mateix sortirien \(size(go))"); exit(0)
 }
 if args.first == "--pulse", args.count > 1 { setvbuf(stdout, nil, _IONBF, 0)        // what the autopilot's minute costs, touching nothing

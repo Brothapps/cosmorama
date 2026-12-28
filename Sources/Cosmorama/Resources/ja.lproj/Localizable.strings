@@ -10,11 +10,14 @@
 "%@ i %lld més" = "%@、ほか%lld件";
 "%@ lliures" = "空き%@";
 "%@ lliures de %@" = "%2$@中%1$@の空き";
+"%@, %lld %% de CPU" = "%@、CPU %lld%%";
 "%@, a mà" = "%@、手動";
+"%@, dins d'una sessió oberta" = "%@、開いているセッション内";
 "%@, esperant" = "%@、待機中";
 "%@, et necessita" = "%@、あなたの対応待ち";
 "%@, neteja sola" = "%@、自動クリーンアップ";
 "%@, pilot automàtic" = "%@、オートパイロット";
+"%@, port %@" = "%@、ポート%@";
 "%@, treballant" = "%@、作業中";
 "%@. No s'ha pogut esborrar del tot" = "%@。完全には削除できませんでした";
 "%@. Recuperat" = "%@。復元済み";
@@ -27,10 +30,12 @@
 "%lld min" = "%lld分";
 "%lld processos aturats" = "%lld件のプロセスを停止";
 "%lld processos oblidats" = "放置されたプロセス%lld件";
+"%lld processos obsolets, a la pestanya Agents" = "残されたプロセス%lld件(「エージェント」タブ)";
 "(abans %@)" = "（以前は%@）";
 "1 carpeta no s'ha pogut esborrar del tot." = "1個のフォルダを完全には削除できませんでした。";
 "1 ja s'havia tornat a crear i es queda com està." = "1個はすでに作り直されていたため、そのままにします。";
 "1 procés oblidat" = "放置されたプロセス1件";
+"1 procés obsolet, a la pestanya Agents" = "残されたプロセス1件(「エージェント」タブ)";
 "30 dies" = "30日間";
 "7 dies" = "7日間";
 "Acabat de crear" = "作成されたばかり";
@@ -72,6 +77,7 @@
 "Carpetes de sessions" = "セッションのフォルダ";
 "Carpetes de treball" = "作業フォルダ";
 "Carpetes temporals que cada sessió deixa enrere" = "各セッションが残す一時フォルダ";
+"Chrome sense finestra" = "ヘッドレスChrome";
 "Clons de %@" = "%@のクローン";
 "Clons de Chrome" = "Chromeのクローン";
 "Codi a GitHub" = "GitHubのコード";
@@ -93,6 +99,8 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "ディスクとメモリはMac全体の値なので、ほかのプログラムの動きも含まれます。履歴は90日間保存され、このMacの外に出ることはありません。";
 "El navegador en fa un de nou en obrir-se" = "ブラウザが次に開くときに作り直します";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "待機時間はCosmoramaが開いている間だけ数えます。動作中のものや、接続があるものは停止しません。";
+"Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu." = "エージェントが1日以上前に起動し、まだ動いています。停止できるのはあなただけです。";
+"En marxa fa %lld d %lld h" = "%lld日%lld時間前から実行中";
 "En ús: %@" = "使用中: %@";
 "En ús: un procés" = "使用中: プロセス";
 "Encara es pot desfer. S'esborra en" = "まだ取り消せます。削除まで";
@@ -164,7 +172,9 @@
 "Oblidat fa %lld min" = "%lld分間放置";
 "Obre en iniciar la sessió" = "ログイン時に開く";
 "Obre la finestra" = "ウインドウを開く";
+"Obsolets" = "残されたプロセス";
 "On tens els projectes?" = "プロジェクトの場所は？";
+"Ordre d'un agent" = "エージェントのコマンド";
 "Perfils de Chrome de proves" = "テスト用Chromeプロファイル";
 "Permet tocar-lo" = "除外を解除";
 "Pilot automàtic" = "オートパイロット";

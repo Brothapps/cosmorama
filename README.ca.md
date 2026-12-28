@@ -17,7 +17,7 @@ Segueix l'idioma del Mac: català, castellà, anglès, francès, alemany o japon
 - Les carpetes `build` d'Android i d'iOS, `.build` de Swift, `target` de Rust i `.dart_tool`
 - Els clons que Chrome, Brave i Edge deixen a la carpeta temporal quan es tanquen malament
 
-També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res.
+També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res. La pestanya «Agents» també llista el que un agent va obrir fa més d'un dia i ha deixat en marxa, com ara scripts, servidors petits i navegadors sense finestra. Aquests només els pots aturar tu.
 
 ## Què no toca mai
 

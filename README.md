@@ -17,7 +17,7 @@ It follows the language of your Mac: Catalan, Spanish, English, French, German o
 - Android and iOS `build` folders, Swift's `.build`, Rust's `target` and `.dart_tool`
 - The copies of themselves that Chrome, Brave and Edge leave in the temporary folder when they are not closed properly
 
-It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while.
+It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while. The Agents tab also lists what an agent started over a day ago and left running, such as scripts, small servers and headless browsers. Only you can stop those.
 
 ## What it never touches
 

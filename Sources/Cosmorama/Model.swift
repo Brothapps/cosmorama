@@ -92,6 +92,7 @@ import SwiftUI
     var total: Int64 { projects.reduce(0) { $0 + bytes($1) } }
     var readyBytes: Int64 { projects.reduce(0) { $0 + ready($1).reduce(0) { $0 + $1.bytes } } }
     var readyCount: Int { projects.filter { !ready($0).isEmpty }.count }
+    var stale: [Worker] { workers.filter(\.stale) }
     var idleMemory: UInt64 { workers.filter { $0.gate == .ready }.reduce(0) { $0 + $1.memory } }
 
     // ── Looking ──
@@ -189,12 +190,12 @@ import SwiftUI
     func finishNow() { purge?.cancel(); guard !held.isEmpty else { return }; let bad = Set(held.filter { !Cleaner.purge($0) }.map(\.original)); held = []; settle(heldRound, Health.read(disk)) { bad.contains($0.path) ? .failed : .gone } }
 
     func stop(_ w: Worker, by: Round.By = .hand) {
-        guard !Self.readOnly, w.gate.allowed else { return }; let force = forcing.contains(w.root), d = disk, before = Health.read(d); guard Procs.terminate(w.root, force: force) else { look(); return }
+        guard !Self.readOnly, w.gate.allowed else { return }; let force = forcing.contains(w.root), d = disk, before = Health.read(d); guard Procs.terminate(w.root, force: force) else { look(); return }; for c in w.family { _ = Procs.terminate(c, force: force) }
         Task { try? await Task.sleep(nanoseconds: 3_000_000_000); if Procs.alive(w.root) { forcing.insert(w.root) } else { stopped(w, by, before, await Task.detached(priority: .utility) { Health.read(d) }.value) }; look() }
     }
     /// Several stopped together are told as one.
     private func stopped(_ w: Worker, _ by: Round.By, _ before: Health, _ after: Health) {
-        let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.tool.label, bytes: Int64(w.memory), fate: .gone, tool: w.tool); see(after)
+        let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.title, bytes: Int64(w.memory), fate: .gone, tool: w.tool); see(after)
         if let k = rounds.indices.last, rounds[k].memory, rounds[k].by == by, Date().timeIntervalSince(rounds[k].date) < 10 { rounds[k].parts.append(p); rounds[k].after = after } else { rounds.append(Round(by: by, memory: true, parts: [p], before: before, after: after)) }; save()
     }
     func stopIdle() { workers.filter { $0.gate == .ready }.forEach { stop($0) } }

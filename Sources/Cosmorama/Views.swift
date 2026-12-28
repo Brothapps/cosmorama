@@ -138,13 +138,22 @@ struct Processes: View {
                 VStack(alignment: .leading, spacing: 1) { Text(a.name).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(state(a)).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) }
             Sounds(b: m.bell)
             Text("Processos").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
-            if !m.looked { Loading(t: L("Buscant processos en marxa…")) } else if m.workers.isEmpty { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
-            ForEach(m.workers) { w in HStack(spacing: 10) {
-                Image(systemName: w.tool.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Heat.color(Int64(w.memory) * 4).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) { Text(w.tool.label + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(sentences(L("\(size(Int64(w.memory))) de memòria."), w.gate.why ?? L("Oblidat fa \(Int(w.idle / 60)) min"))).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
-                Spacer(); if w.gate.allowed { Small(m.forcing.contains(w.root) ? L("Força") : L("Atura")) { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8) }
+            if !m.looked { Loading(t: L("Buscant processos en marxa…")) } else if m.workers.allSatisfy(\.stale) { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
+            ForEach(m.workers.filter { !$0.stale }) { row($0) }
+            if !m.stale.isEmpty {
+                Text("Obsolets").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
+                Text("Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu.").font(.system(size: 11.5)).foregroundStyle(soft).padding(.horizontal, 8).fixedSize(horizontal: false, vertical: true)
+                ForEach(m.stale) { row($0) }
+            }
             Text("El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat.").font(.system(size: 11.5)).foregroundStyle(soft).padding(8).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func why(_ w: Worker) -> String { let s = w.gate.why ?? L("Oblidat fa \(Int(w.idle / 60)) min"), c = Int((w.cpu * 100).rounded()); return w.stale && c >= 5 ? L("\(s), \(c) % de CPU") : s }
+    private func row(_ w: Worker) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: w.tool.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Heat.color(Int64(w.memory) * 4).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) { Text(w.title + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(sentences(L("\(size(Int64(w.memory))) de memòria."), why(w))).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
+            Spacer(); if w.gate.allowed { Small(m.forcing.contains(w.root) ? L("Força") : L("Atura")) { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8)
     }
 }
 
@@ -180,7 +189,8 @@ struct BarSummary: View {
             if !m.roots.isEmpty { CleanButton(m: m, prefix: "bar-") }
             if let s = m.message { Text(s).font(.system(size: 12)).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true) }
             let idle = m.workers.filter { $0.gate == .ready }
-            HStack { VStack(alignment: .leading, spacing: 1) { Text(idle.isEmpty ? L("Cap procés oblidat") : idle.count == 1 ? L("1 procés oblidat") : L("\(idle.count) processos oblidats")).font(.system(size: 13, weight: .medium)); Text(idle.isEmpty ? L("\(m.workers.count) en marxa") : L("\(size(Int64(m.idleMemory))) de memòria")).font(.system(size: 11.5)).foregroundStyle(soft) }; Spacer(); if !idle.isEmpty { Small(L("Atura'ls")) { m.stopIdle() } } }
+            HStack { VStack(alignment: .leading, spacing: 1) { Text(idle.isEmpty ? L("Cap procés oblidat") : idle.count == 1 ? L("1 procés oblidat") : L("\(idle.count) processos oblidats")).font(.system(size: 13, weight: .medium)); Text(idle.isEmpty ? L("\(m.workers.count - m.stale.count) en marxa") : L("\(size(Int64(m.idleMemory))) de memòria")).font(.system(size: 11.5)).foregroundStyle(soft) }; Spacer(); if !idle.isEmpty { Small(L("Atura'ls")) { m.stopIdle() } } }
+            if !m.stale.isEmpty { Text(m.stale.count == 1 ? L("1 procés obsolet, a la pestanya Agents") : L("\(m.stale.count) processos obsolets, a la pestanya Agents")).font(.system(size: 11.5)).foregroundStyle(amber) }
             PilotCard(m: m, prefix: "bar-")
         }.padding(18)
     }

@@ -10,11 +10,14 @@
 "%@ i %lld més" = "%@ i %lld més";
 "%@ lliures" = "%@ lliures";
 "%@ lliures de %@" = "%@ lliures de %@";
+"%@, %lld %% de CPU" = "%@, %lld %% de CPU";
 "%@, a mà" = "%@, a mà";
+"%@, dins d'una sessió oberta" = "%@, dins d'una sessió oberta";
 "%@, esperant" = "%@, esperant";
 "%@, et necessita" = "%@, et necessita";
 "%@, neteja sola" = "%@, neteja sola";
 "%@, pilot automàtic" = "%@, pilot automàtic";
+"%@, port %@" = "%@, port %@";
 "%@, treballant" = "%@, treballant";
 "%@. No s'ha pogut esborrar del tot" = "%@. No s'ha pogut esborrar del tot";
 "%@. Recuperat" = "%@. Recuperat";
@@ -27,10 +30,12 @@
 "%lld min" = "%lld min";
 "%lld processos aturats" = "%lld processos aturats";
 "%lld processos oblidats" = "%lld processos oblidats";
+"%lld processos obsolets, a la pestanya Agents" = "%lld processos obsolets, a la pestanya Agents";
 "(abans %@)" = "(abans %@)";
 "1 carpeta no s'ha pogut esborrar del tot." = "1 carpeta no s'ha pogut esborrar del tot.";
 "1 ja s'havia tornat a crear i es queda com està." = "1 ja s'havia tornat a crear i es queda com està.";
 "1 procés oblidat" = "1 procés oblidat";
+"1 procés obsolet, a la pestanya Agents" = "1 procés obsolet, a la pestanya Agents";
 "30 dies" = "30 dies";
 "7 dies" = "7 dies";
 "Acabat de crear" = "Acabat de crear";
@@ -72,6 +77,7 @@
 "Carpetes de sessions" = "Carpetes de sessions";
 "Carpetes de treball" = "Carpetes de treball";
 "Carpetes temporals que cada sessió deixa enrere" = "Carpetes temporals que cada sessió deixa enrere";
+"Chrome sense finestra" = "Chrome sense finestra";
 "Clons de %@" = "Clons de %@";
 "Clons de Chrome" = "Clons de Chrome";
 "Codi a GitHub" = "Codi a GitHub";
@@ -93,6 +99,8 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac.";
 "El navegador en fa un de nou en obrir-se" = "El navegador en fa un de nou en obrir-se";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat.";
+"Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu." = "Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu.";
+"En marxa fa %lld d %lld h" = "En marxa fa %lld d %lld h";
 "En ús: %@" = "En ús: %@";
 "En ús: un procés" = "En ús: un procés";
 "Encara es pot desfer. S'esborra en" = "Encara es pot desfer. S'esborra en";
@@ -164,7 +172,9 @@
 "Oblidat fa %lld min" = "Oblidat fa %lld min";
 "Obre en iniciar la sessió" = "Obre en iniciar la sessió";
 "Obre la finestra" = "Obre la finestra";
+"Obsolets" = "Obsolets";
 "On tens els projectes?" = "On tens els projectes?";
+"Ordre d'un agent" = "Ordre d'un agent";
 "Perfils de Chrome de proves" = "Perfils de Chrome de proves";
 "Permet tocar-lo" = "Permet tocar-lo";
 "Pilot automàtic" = "Pilot automàtic";

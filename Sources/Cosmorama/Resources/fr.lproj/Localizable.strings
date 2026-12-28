@@ -10,11 +10,14 @@
 "%@ i %lld més" = "%@ et %lld de plus";
 "%@ lliures" = "%@ libres";
 "%@ lliures de %@" = "%@ libres sur %@";
+"%@, %lld %% de CPU" = "%@, %lld %% du processeur";
 "%@, a mà" = "%@, à la main";
+"%@, dins d'una sessió oberta" = "%@, dans une session ouverte";
 "%@, esperant" = "%@, en attente";
 "%@, et necessita" = "%@, a besoin de vous";
 "%@, neteja sola" = "%@, nettoyage automatique";
 "%@, pilot automàtic" = "%@, pilote automatique";
+"%@, port %@" = "%@, port %@";
 "%@, treballant" = "%@, au travail";
 "%@. No s'ha pogut esborrar del tot" = "%@. Suppression incomplète";
 "%@. Recuperat" = "%@. Récupéré";
@@ -27,10 +30,12 @@
 "%lld min" = "%lld min";
 "%lld processos aturats" = "%lld processus arrêtés";
 "%lld processos oblidats" = "%lld processus oubliés";
+"%lld processos obsolets, a la pestanya Agents" = "%lld processus obsolètes, dans l'onglet Agents";
 "(abans %@)" = "(avant %@)";
 "1 carpeta no s'ha pogut esborrar del tot." = "1 dossier n'a pas pu être entièrement supprimé.";
 "1 ja s'havia tornat a crear i es queda com està." = "1 avait déjà été recréé et reste tel quel.";
 "1 procés oblidat" = "1 processus oublié";
+"1 procés obsolet, a la pestanya Agents" = "1 processus obsolète, dans l'onglet Agents";
 "30 dies" = "30 jours";
 "7 dies" = "7 jours";
 "Acabat de crear" = "Vient d'être créé";
@@ -72,6 +77,7 @@
 "Carpetes de sessions" = "Dossiers de sessions";
 "Carpetes de treball" = "Dossiers de travail";
 "Carpetes temporals que cada sessió deixa enrere" = "Dossiers temporaires laissés par chaque session";
+"Chrome sense finestra" = "Chrome sans fenêtre";
 "Clons de %@" = "Clones de %@";
 "Clons de Chrome" = "Clones de Chrome";
 "Codi a GitHub" = "Code sur GitHub";
@@ -93,6 +99,8 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "Le disque et la mémoire sont ceux de tout le Mac : ce que font les autres programmes compte aussi. L'historique est conservé 90 jours et ne quitte pas ce Mac.";
 "El navegador en fa un de nou en obrir-se" = "Le navigateur en refait un à l'ouverture";
 "El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat." = "Le temps d'inactivité est compté tant que Cosmorama est ouvert. Rien de ce qui travaille ou a quelqu'un de connecté n'est arrêté.";
+"Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu." = "Un agent les a lancés il y a plus d'un jour et ils tournent encore. Vous seul pouvez les arrêter.";
+"En marxa fa %lld d %lld h" = "En cours depuis %lld j %lld h";
 "En ús: %@" = "Utilisé par : %@";
 "En ús: un procés" = "Utilisé par : un processus";
 "Encara es pot desfer. S'esborra en" = "Encore annulable. Suppression dans";
@@ -164,7 +172,9 @@
 "Oblidat fa %lld min" = "Oublié depuis %lld min";
 "Obre en iniciar la sessió" = "Ouvrir à la connexion";
 "Obre la finestra" = "Ouvrir la fenêtre";
+"Obsolets" = "Obsolètes";
 "On tens els projectes?" = "Où sont vos projets ?";
+"Ordre d'un agent" = "Commande d'un agent";
 "Perfils de Chrome de proves" = "Profils Chrome de test";
 "Permet tocar-lo" = "Autoriser";
 "Pilot automàtic" = "Pilote automatique";
