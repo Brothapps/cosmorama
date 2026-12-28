@@ -63,6 +63,7 @@
 "Cada minut neteja el que deixen els agents. Ara trauria %@." = "Every minute it cleans up what agents leave behind. Right now it would remove %@.";
 "Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes." = "Every minute it removes what agents have left behind: folders of closed sessions, worktrees with nothing pending, abandoned EAS builds and compiled files. It also stops forgotten processes. It never touches an open session or the node_modules of your projects.";
 "Cal tornar a obrir l'app per canviar l'idioma." = "The app has to reopen to change the language.";
+"Cancel·la" = "Cancel";
 "Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa." = "No Metro, server, Gradle, Kotlin or Watchman running.";
 "Cap agent obert ara." = "No agents open right now.";
 "Cap agent obert." = "No agents open.";
@@ -195,6 +196,7 @@
 "Sessions de Claude" = "Claude sessions";
 "Sessió desconeguda" = "Unknown session";
 "Si l'actives, ara trauria %@. Després, ho mira cada mitja hora." = "If you turn it on, it would remove %@ now. After that, it checks every half hour.";
+"Si només tanques la finestra, Cosmorama continua a la barra de menús." = "If you just close the window, Cosmorama stays in the menu bar.";
 "So" = "Sound";
 "Surt de Cosmorama" = "Quit Cosmorama";
 "Sí, allibera %@" = "Yes, free up %@";
@@ -215,6 +217,7 @@
 "Un agent el té reservat" = "An agent has it reserved";
 "Vigila %lld agents." = "Watching %lld agents.";
 "Vigila 1 agent." = "Watching 1 agent.";
+"Vols sortir de Cosmorama?" = "Do you want to quit Cosmorama?";
 "Worktrees d'agents" = "Agent worktrees";
 "en coses que es poden tornar a generar" = "in things that can be generated again";
 "net" = "clean";
