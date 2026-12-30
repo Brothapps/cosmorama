@@ -64,6 +64,7 @@
 "Build de %@" = "Build of %@";
 "Build de no se sap què" = "Build of an unknown project";
 "Builds d'EAS" = "EAS builds";
+"Busca actualitzacions" = "Check for updates";
 "Buscant els agents oberts…" = "Looking for open agents…";
 "Buscant processos en marxa…" = "Looking for running processes…";
 "Cada minut neteja el que deixen els agents." = "Every minute it cleans up what agents leave behind.";
@@ -86,6 +87,7 @@
 "Codi obert, fet per Brothapps S.L." = "Open source, made by Brothapps S.L.";
 "Compilacions d'Xcode temporals" = "Temporary Xcode builds";
 "Compilant ara" = "Compiling now";
+"Comprova la connexió i torna-ho a provar." = "Check your connection and try again.";
 "Comprovant i movent…" = "Checking and moving…";
 "Convida'ns a un cafè" = "Buy us a coffee";
 "Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius." = "Cosmorama looks there for what tools leave behind and can be generated again: node_modules, Pods, builds… Nothing is deleted until you say so.";
@@ -135,6 +137,7 @@
 "Hi ha un agent al projecte" = "There is an agent in the project";
 "Hi ha un instal·lador acabat" = "There is a finished installer";
 "Hi ha una fusió a mitges" = "There is an unfinished merge";
+"Hi ha una versió nova de Cosmorama." = "There is a new version of Cosmorama.";
 "Hi has treballat ahir" = "You worked on it yesterday";
 "Hi has treballat avui" = "You worked on it today";
 "Hi has treballat fa %lld dies" = "You worked on it %lld days ago";
@@ -164,6 +167,7 @@
 "No" = "No";
 "No s'ha pogut canviar: %@" = "Couldn't change it: %@";
 "No s'ha pogut comprovar a git" = "Couldn't check it in git";
+"No s'ha pogut preguntar a GitHub si hi ha una versió nova." = "Could not ask GitHub whether there is a new version.";
 "No s'ha pogut preparar la paperera" = "Couldn't prepare the trash";
 "No s'ha tocat %@: %@." = "%@ was left alone: %@.";
 "No s'han tocat %lld carpetes. %@: %@." = "%lld folders were left alone. %@: %@.";

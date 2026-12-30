@@ -13,7 +13,7 @@ cat > "$A/Contents/Info.plist" <<'P'
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Cosmorama</string><key>CFBundleDisplayName</key><string>Cosmorama</string>
 <key>CFBundleIdentifier</key><string>app.panorama.cosmorama</string><key>CFBundleExecutable</key><string>Cosmorama</string>
-<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>1.0.3</string><key>CFBundleVersion</key><string>1</string>
+<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>1.0.4</string><key>CFBundleVersion</key><string>1</string>
 <key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array><string>en</string><string>ca</string><string>es</string><string>fr</string><string>de</string><string>ja</string></array><key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/><key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
 </dict></plist>

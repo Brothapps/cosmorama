@@ -40,7 +40,7 @@ En obrir un projecte pots triar una per una les carpetes que vols treure.
 
 **Tot es torna a comprovar just abans d'actuar. Durant un minut es pot desfer; després s'esborra del tot, sense passar per la Paperera.**
 
-Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. L'única connexió que fa: un cop al dia pregunta a GitHub si hi ha una versió nova, sense enviar res sobre tu, i ho pots desactivar al menú de l'app.
+Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. L'única connexió que fa: quan l'obres o hi tornes, i cada hora mentre és oberta, pregunta a GitHub si hi ha una versió nova, sense enviar res sobre tu, i ho pots desactivar al menú de l'app.
 
 ## Arxius ocults
 

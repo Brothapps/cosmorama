@@ -64,6 +64,7 @@
 "Build de %@" = "Build de %@";
 "Build de no se sap què" = "Build de no se sap què";
 "Builds d'EAS" = "Builds d'EAS";
+"Busca actualitzacions" = "Busca actualitzacions";
 "Buscant els agents oberts…" = "Buscant els agents oberts…";
 "Buscant processos en marxa…" = "Buscant processos en marxa…";
 "Cada minut neteja el que deixen els agents." = "Cada minut neteja el que deixen els agents.";
@@ -86,6 +87,7 @@
 "Codi obert, fet per Brothapps S.L." = "Codi obert, fet per Brothapps S.L.";
 "Compilacions d'Xcode temporals" = "Compilacions d'Xcode temporals";
 "Compilant ara" = "Compilant ara";
+"Comprova la connexió i torna-ho a provar." = "Comprova la connexió i torna-ho a provar.";
 "Comprovant i movent…" = "Comprovant i movent…";
 "Convida'ns a un cafè" = "Convida'ns a un cafè";
 "Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius." = "Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius.";
@@ -135,6 +137,7 @@
 "Hi ha un agent al projecte" = "Hi ha un agent al projecte";
 "Hi ha un instal·lador acabat" = "Hi ha un instal·lador acabat";
 "Hi ha una fusió a mitges" = "Hi ha una fusió a mitges";
+"Hi ha una versió nova de Cosmorama." = "Hi ha una versió nova de Cosmorama.";
 "Hi has treballat ahir" = "Hi has treballat ahir";
 "Hi has treballat avui" = "Hi has treballat avui";
 "Hi has treballat fa %lld dies" = "Hi has treballat fa %lld dies";
@@ -164,6 +167,7 @@
 "No" = "No";
 "No s'ha pogut canviar: %@" = "No s'ha pogut canviar: %@";
 "No s'ha pogut comprovar a git" = "No s'ha pogut comprovar a git";
+"No s'ha pogut preguntar a GitHub si hi ha una versió nova." = "No s'ha pogut preguntar a GitHub si hi ha una versió nova.";
 "No s'ha pogut preparar la paperera" = "No s'ha pogut preparar la paperera";
 "No s'ha tocat %@: %@." = "No s'ha tocat %@: %@.";
 "No s'han tocat %lld carpetes. %@: %@." = "No s'han tocat %lld carpetes. %@: %@.";

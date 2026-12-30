@@ -40,7 +40,7 @@ Open a project to choose its folders one by one.
 
 **Everything is checked again right before acting. You have one minute to undo; after that, files are deleted for good, without going through the Trash.**
 
-Sizes are the space you would really get back: data shared with other folders is not counted. Its only connection: once a day it asks GitHub whether there is a new version, without sending anything about you, and you can turn that off in its menu.
+Sizes are the space you would really get back: data shared with other folders is not counted. Its only connection: when you open it or come back to it, and every hour while it is open, it asks GitHub whether there is a new version, without sending anything about you, and you can turn that off in its menu.
 
 ## Hidden files
 

@@ -64,6 +64,7 @@
 "Build de %@" = "%@のビルド";
 "Build de no se sap què" = "不明なプロジェクトのビルド";
 "Builds d'EAS" = "EASビルド";
+"Busca actualitzacions" = "アップデートを確認";
 "Buscant els agents oberts…" = "開いているエージェントを検索中…";
 "Buscant processos en marxa…" = "実行中のプロセスを検索中…";
 "Cada minut neteja el que deixen els agents." = "エージェントが残したものを1分ごとに片付けます。";
@@ -86,6 +87,7 @@
 "Codi obert, fet per Brothapps S.L." = "オープンソース、制作: Brothapps S.L.";
 "Compilacions d'Xcode temporals" = "Xcodeの一時ビルド";
 "Compilant ara" = "コンパイル中";
+"Comprova la connexió i torna-ho a provar." = "接続を確認して、もう一度お試しください。";
 "Comprovant i movent…" = "確認して移動中…";
 "Convida'ns a un cafè" = "コーヒーをおごる";
 "Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius." = "ツールが残したもののうち、再生成できるものをCosmoramaが探します。node_modules、Pods、ビルドなどです。あなたが指示するまで何も削除しません。";
@@ -135,6 +137,7 @@
 "Hi ha un agent al projecte" = "プロジェクトにエージェントがいます";
 "Hi ha un instal·lador acabat" = "完成したインストーラがあります";
 "Hi ha una fusió a mitges" = "マージが途中です";
+"Hi ha una versió nova de Cosmorama." = "Cosmoramaの新しいバージョンがあります。";
 "Hi has treballat ahir" = "昨日作業しました";
 "Hi has treballat avui" = "今日作業しました";
 "Hi has treballat fa %lld dies" = "%lld日前に作業しました";
@@ -164,6 +167,7 @@
 "No" = "いいえ";
 "No s'ha pogut canviar: %@" = "変更できませんでした: %@";
 "No s'ha pogut comprovar a git" = "gitで確認できませんでした";
+"No s'ha pogut preguntar a GitHub si hi ha una versió nova." = "新しいバージョンがあるかGitHubに確認できませんでした。";
 "No s'ha pogut preparar la paperera" = "ゴミ箱を準備できませんでした";
 "No s'ha tocat %@: %@." = "%@には触れませんでした: %@。";
 "No s'han tocat %lld carpetes. %@: %@." = "%lld個のフォルダには触れませんでした。%@: %@。";

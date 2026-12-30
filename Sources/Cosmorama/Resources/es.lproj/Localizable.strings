@@ -64,6 +64,7 @@
 "Build de %@" = "Build de %@";
 "Build de no se sap què" = "Build de origen desconocido";
 "Builds d'EAS" = "Builds de EAS";
+"Busca actualitzacions" = "Buscar actualizaciones";
 "Buscant els agents oberts…" = "Buscando los agentes abiertos…";
 "Buscant processos en marxa…" = "Buscando procesos en marcha…";
 "Cada minut neteja el que deixen els agents." = "Cada minuto limpia lo que dejan los agentes.";
@@ -86,6 +87,7 @@
 "Codi obert, fet per Brothapps S.L." = "Código abierto, hecho por Brothapps S.L.";
 "Compilacions d'Xcode temporals" = "Compilaciones temporales de Xcode";
 "Compilant ara" = "Compilando ahora";
+"Comprova la connexió i torna-ho a provar." = "Comprueba la conexión y vuelve a intentarlo.";
 "Comprovant i movent…" = "Comprobando y moviendo…";
 "Convida'ns a un cafè" = "Invítanos a un café";
 "Cosmorama hi busca el que les eines deixen enrere i es pot tornar a generar: node_modules, Pods, compilacions… Res no s'esborra fins que tu ho dius." = "Cosmorama busca ahí lo que las herramientas dejan atrás y se puede volver a generar: node_modules, Pods, compilaciones… No se borra nada hasta que tú lo dices.";
@@ -135,6 +137,7 @@
 "Hi ha un agent al projecte" = "Hay un agente en el proyecto";
 "Hi ha un instal·lador acabat" = "Hay un instalador terminado";
 "Hi ha una fusió a mitges" = "Hay una fusión a medias";
+"Hi ha una versió nova de Cosmorama." = "Hay una versión nueva de Cosmorama.";
 "Hi has treballat ahir" = "Trabajaste ayer";
 "Hi has treballat avui" = "Has trabajado hoy";
 "Hi has treballat fa %lld dies" = "Trabajaste hace %lld días";
@@ -164,6 +167,7 @@
 "No" = "No";
 "No s'ha pogut canviar: %@" = "No se ha podido cambiar: %@";
 "No s'ha pogut comprovar a git" = "No se ha podido comprobar en git";
+"No s'ha pogut preguntar a GitHub si hi ha una versió nova." = "No se ha podido preguntar a GitHub si hay una versión nueva.";
 "No s'ha pogut preparar la paperera" = "No se ha podido preparar la papelera";
 "No s'ha tocat %@: %@." = "No se ha tocado %@: %@.";
 "No s'han tocat %lld carpetes. %@: %@." = "No se han tocado %lld carpetas. %@: %@.";
