@@ -17,7 +17,9 @@ Segueix l'idioma del Mac: català, castellà, anglès, francès, alemany o japon
 - Les carpetes `build` d'Android i d'iOS, `.build` de Swift, `target` de Rust i `.dart_tool`
 - Els clons que Chrome, Brave i Edge deixen a la carpeta temporal quan es tanquen malament
 
-També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res. La pestanya «Agents» també llista el que un agent va obrir fa més d'un dia i ha deixat en marxa, com ara scripts, servidors petits i navegadors sense finestra. Aquests només els pots aturar tu.
+També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res. La pestanya «Agents» també llista el que un agent va obrir fa més d'un dia i ha deixat en marxa, com ara scripts, servidors petits i navegadors sense finestra. També hi surt, sense esperar un dia, el que fa mitja hora que gasta més d'un 20 % d'un nucli i ja no té qui ho va obrir, i al cap de 10 minuts els navegadors sense finestra que impedeixen obrir el teu: macOS els pren per l'app i, en clicar la icona, no s'obre cap finestra. Un botó obre el teu sense aturar res, i si hi ha algú connectat diu qui és. Tot això només ho pots aturar tu, tret dels navegadors sense finestra encallats, que també els atura el pilot automàtic.
+
+A la mateixa pestanya, «Gasten CPU ara» mostra què gasta més CPU a tot el Mac, de quin projecte o programa és i si seria segur, delicat o perillós aturar-ho. És només per mirar.
 
 ## Què no toca mai
 
@@ -25,7 +27,7 @@ També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona
 - Res que estigui desat a Git.
 - Un projecte amb algun procés que hi treballi, o que hagis marcat amb «No tocar mai».
 - El clon de cap navegador obert.
-- Processos que treballen o que tenen algú connectat.
+- Processos que treballen o que tenen algú connectat, tret dels navegadors sense finestra encallats que ningú no fa servir.
 
 ## Què només treu si ho demanes tu
 
@@ -40,6 +42,17 @@ En obrir un projecte pots triar una per una les carpetes que vols treure.
 
 Les mides són l'espai que recuperaries de veritat: no compta el que es comparteix amb altres carpetes. L'única connexió que fa: un cop al dia pregunta a GitHub si hi ha una versió nova, sense enviar res sobre tu, i ho pots desactivar al menú de l'app.
 
+## Arxius ocults
+
+La pestanya «Ocults» recull el que comença amb un punt a la teva carpeta d'usuari i al costat dels projectes: `.gradle`, `.npm`, `.ssh`… De cada un diu:
+
+- Què és: memòria cau, claus, configuració, dades, una eina o una resta.
+- Si es pot eliminar, i per què. El que Cosmorama no coneix no surt mai en verd, i el que fa servir un procés tampoc.
+- Quins processos el fan servir ara i quins projectes el necessiten, amb la prova: un lockfile, una versió de Gradle o un enllaç. Que no surti cap projecte no vol dir que cap no el faci servir.
+- Quant ocupa, mesurat un cop al dia, i quant ha crescut en 30 dies.
+
+És només per mirar: des d'allà no s'esborra res. De les claus no en llegeix mai el contingut, només els noms dels fitxers.
+
 ## Pilot automàtic
 
 <p align="center"><img src="assets/ca/autopilot.png" width="860" alt="Projectes com a planetes al voltant d'un forat negre"></p>
@@ -51,6 +64,7 @@ Un interruptor, a la finestra i a la barra de menús, que ve apagat. Cada minut 
 - **Builds locals d'EAS abandonats** a la carpeta temporal.
 - **Compilacions** dels projectes on hi ha treballat algun agent en els últims 14 dies. Mai els seus `node_modules` ni `Pods`.
 - **Metro, servidors, Gradle i Kotlin** oblidats.
+- **Navegadors sense finestra encallats**: fa mitja hora que gasten CPU, o que no fan res i impedeixen obrir el teu, el programa que els va obrir ja no hi és, no hi ha ningú connectat i cap agent obert al projecte. Si no se sap de quin projecte són, només els pots aturar tu.
 
 No toca les sessions obertes ni els projectes amb un agent o un procés a dins. Si no se sap de qui és una carpeta, només la pots treure tu. Desfer una neteja també atura el pilot. L'espera d'una hora es pot canviar a «Regles».
 
@@ -86,6 +100,7 @@ Després, arrossega `dist/Cosmorama.app` a Aplicacions.
 ```bash
 A=dist/Cosmorama.app/Contents/MacOS/Cosmorama
 $A --report ~/projectes                             # què faria, sense tocar res
+$A --hidden --sizes ~/projectes                    # arxius ocults, sense tocar res
 mkdir /tmp/cosmo-prova && $A --selftest /tmp/cosmo-prova
 ```
 

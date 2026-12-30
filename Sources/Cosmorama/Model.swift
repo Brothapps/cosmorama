@@ -21,7 +21,7 @@ import SwiftUI
     @Published private(set) var undoUntil: Date?
     @Published private(set) var rounds: [Round]
     @Published private(set) var health: Health?
-    let bell: Bell
+    let bell: Bell, attic: Attic
     private let diary: Diary; private var heldRound: UUID?
     @Published private(set) var forcing: Set<Proc.ID> = []
     /// Tells the scene which planets are being emptied (or filled back)
@@ -48,21 +48,25 @@ import SwiftUI
     private let store: UserDefaults, support: URL; let undoTime: TimeInterval
     /// The self-test narrows this down to the processes it started itself
     var processes: () -> [Proc] = { Procs.all() }
+    /// What uses the CPU now, read only while somebody is looking at it. Nil until it has been measured.
+    @Published private(set) var busy: [Busy]?
+    var measuring = false { didSet { if measuring != oldValue { meter = Meter(); busy = nil; if measuring { look() } } } }
+    private var meter = Meter()
     private var activity = Activity(), timer: Timer?, purge: Task<Void, Never>?, again = false, asked: [Proc.ID: Date] = [:]
-    var watched = false { didSet { if watched != oldValue { pace(); if watched { look(); if lastScan.map({ Date().timeIntervalSince($0) > 600 }) ?? true { scan() } } } } }
+    var watched = false { didSet { if watched != oldValue { pace(); if !watched { meter = Meter(); busy = nil }; if watched { look(); if lastScan.map({ Date().timeIntervalSince($0) > 600 }) ?? true { scan() } } } } }
 
     init(store: UserDefaults, support: URL, undoTime: TimeInterval = 60) {
         self.store = store; self.support = support; self.undoTime = undoTime; sizes = Sizes(support.appendingPathComponent("mides.json"))
         roots = store.stringArray(forKey: "roots") ?? []; off = Set((store.stringArray(forKey: "off") ?? []).compactMap(Junk.init)); locked = Set(store.stringArray(forKey: "locked") ?? [])
         days = store.object(forKey: "days") as? Int ?? 14; minutes = store.object(forKey: "minutes") as? Int ?? 60; autoDisk = store.bool(forKey: "autoDisk"); autoProcs = store.bool(forKey: "autoProcs"); pilot = store.bool(forKey: "pilot"); quiet = store.object(forKey: "quiet") as? Int ?? 60
-        bell = Bell(store); diary = Diary(support); rounds = diary.load(byPilot: store.object(forKey: "autoDisk") == nil)
+        bell = Bell(store); attic = Attic(support); diary = Diary(support); rounds = diary.load(byPilot: store.object(forKey: "autoDisk") == nil)
         let r = roots + Self.extra; if !Self.readOnly { Task.detached(priority: .background) { r.forEach(Cleaner.purgeLeftovers) } }
         bell.changed = { [weak self] in self?.awake() }; look(); pace(); awake(); if !roots.isEmpty { scan() }
     }
     private func pace() { timer?.invalidate(); let s = watched ? 5.0 : 30; timer = Timer.scheduledTimer(withTimeInterval: s, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.beat() } }; timer?.tolerance = s * 0.2 }
     /// Without this macOS puts a windowless app to sleep and the minute stretches.
     private func awake() { let need = pilot || !bell.on.isEmpty; if need, nap == nil { nap = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Vigila els agents") } else if !need, let n = nap { ProcessInfo.processInfo.endActivity(n); nap = nil } }
-    private func beat() { look(); if pilot || watched, lastPulse.map({ Date().timeIntervalSince($0) >= 55 }) ?? true { pulse() }; if let l = lastScan, Date().timeIntervalSince(l) > 1800, !ProcessInfo.processInfo.isLowPowerModeEnabled { scan() } }
+    private func beat() { look(); attic.beat(roots, processes); if pilot || watched, lastPulse.map({ Date().timeIntervalSince($0) >= 55 }) ?? true { pulse() }; if let l = lastScan, Date().timeIntervalSince(l) > 1800, !ProcessInfo.processInfo.isLowPowerModeEnabled { scan() } }
 
     // ── Workspaces ──
     static var suggestions: [String] { ["apps", "Developer", "Projects", "projects", "dev", "code", "Code", "src", "repos", "git", "Sites", "workspace"].map { NSHomeDirectory() + "/" + $0 }.filter { Finder.isRealFolder($0) }.reduce(into: []) { a, p in let r = (p as NSString).resolvingSymlinksInPath.lowercased(); if !a.contains(where: { $0.lowercased() == r }) { a.append(p) } } }
@@ -97,13 +101,15 @@ import SwiftUI
 
     // ── Looking ──
     func look() {
-        let f = processes; let r = roots, m = minutes, ag = agents, d = disk; var a = activity
+        let f = processes; let r = roots, m = minutes, ag = agents, kept = locked, d = disk, measure = measuring && watched; var a = activity, mt = meter
         Task { see(await Task.detached(priority: .utility) { Health.read(d) }.value) }
-        Task { let (w, b, h) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, [Agent]) in let ps = f(), live = Agents.live(ps); a.note(ps); return (a.workers(ps, roots: r, minutes: m, agents: ag.isEmpty ? live : ag), a, live) }.value
+        Task { let (w, b, h, hot, mt2) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, [Agent], [Busy]?, Meter) in let ps = f(), live = Agents.live(ps); a.note(ps); let w = a.workers(ps, roots: r, minutes: m, agents: ag + live, kept: kept); var hot: [Busy]?
+                if measure { let raws = Self.testing ? [] : Meter.read(); hot = mt.rates(raws).map { Meter.list(raws, $0, ps, workers: w, roots: r, agents: live) } }; return (w, a, live, hot, mt) }.value
+            if measure, measuring { meter = mt2; if let hot, busy != hot { busy = hot } }
             // The full look at the disk can take minutes: agents do not wait for it
             if lastScan == nil || scanning, agents != h { agents = h }; if !looked { looked = true }
             activity = b; if workers != w { workers = w }; forcing = forcing.filter { i in w.contains { $0.root == i } }
-            if autoProcs || pilot { for x in w where x.gate == .ready && (asked[x.root].map { Date().timeIntervalSince($0) > 600 } ?? true) { asked[x.root] = Date(); stop(x, by: pilot ? .pilot : .days) } } }
+            if autoProcs || pilot { for x in w where (x.gate == .ready || (pilot && x.stuck)) && (asked[x.root].map { Date().timeIntervalSince($0) > 600 } ?? true) { asked[x.root] = Date(); stop(x, by: pilot ? .pilot : .days) } } }
     }
     func scan() {
         guard !roots.isEmpty else { return }; if scanning { again = true; return }; scanning = true; progress = 0; let first = projects.isEmpty; let rs = roots, f = processes, sz = sizes, ow = owners, me2 = memo, q = Double(quiet) * 60
@@ -197,6 +203,11 @@ import SwiftUI
     private func stopped(_ w: Worker, _ by: Round.By, _ before: Health, _ after: Health) {
         let p = Round.Part(path: "", project: w.project ?? w.tool.label, label: w.tool.label, name: w.title, bytes: Int64(w.memory), fate: .gone, tool: w.tool); see(after)
         if let k = rounds.indices.last, rounds[k].memory, rounds[k].by == by, Date().timeIntervalSince(rounds[k].date) < 10 { rounds[k].parts.append(p); rounds[k].after = after } else { rounds.append(Round(by: by, memory: true, parts: [p], before: before, after: after)) }; save()
+    }
+    /// Opens the browser with its windows without stopping the headless one that is in its place.
+    func open(_ app: String) {
+        guard !Self.readOnly, !Self.testing, let u = ["/Applications/", NSHomeDirectory() + "/Applications/"].map({ URL(fileURLWithPath: $0 + app + ".app") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
+        let c = NSWorkspace.OpenConfiguration(); c.createsNewApplicationInstance = true; c.activates = true; NSWorkspace.shared.openApplication(at: u, configuration: c)
     }
     func stopIdle() { workers.filter { $0.gate == .ready }.forEach { stop($0) } }
 }

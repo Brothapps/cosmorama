@@ -93,6 +93,15 @@ struct BarView: View {
         }.frame(width: 340).preferredColorScheme(.dark).background(back, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)).allowsHitTesting(false)).onGeometryChange(for: CGSize.self) { $0.size } action: { resized($0) }
     }
 }
+if args.first == "--hidden" {        // the hidden files of the home folder and of the workspaces given, touching nothing: --hidden [--sizes] [workspace…]
+    let roots = args.dropFirst().filter { $0 != "--sizes" }.map(real), t = Traces.read(roots), home = NSHomeDirectory(); var g = Ledger(); let ps = Procs.all()
+    if args.contains("--sizes") { for h in HiddenFiles.list(home: home, roots: roots, [], t, g) where h.name != ".Trash" { let r = HiddenFiles.measure(h.path, parts: h.parts.map(\.path)); g.note(h.path, r.bytes); g.parts.merge(r.parts) { $1 } } }
+    for h in HiddenFiles.list(home: home, roots: roots, ps, t, g) {
+        print("\(h.verdict)  \(h.bytes.map(size) ?? "–")  \((h.path as NSString).abbreviatingWithTildeInPath)  [\(h.tag.rawValue)] \(h.tool ?? "")  \(h.why)"); if !h.users.isEmpty { print("      used by: \(h.users.joined(separator: ", "))") }; if !h.ties.isEmpty { print("      projects: \(h.ties.map { "\($0.project) (\($0.proof))" }.joined(separator: ", "))") }
+        for p in h.parts { print("      \(p.verdict)  \(p.bytes.map(size) ?? "–")  \(p.name)  \(p.ties.map(\.project).joined(separator: ", "))") }
+    }
+    exit(0)
+}
 if args.first == "--report" {        // what would happen, touching nothing: --report <workspace>
     let root = args.count > 1 ? real(args[1]) : ""; if let no = Finder.refuse(root: root) { print(no); exit(1) }
     let ps = Procs.all(), ds = args.count > 2 ? Int(args[2]) ?? 14 : 14; var sum: Int64 = 0, big: Int64 = 0, go: Int64 = 0; let lock = NSLock(), list = Finder.projects(in: root); var lines: [(Int64, String)] = []

@@ -17,7 +17,9 @@ It follows the language of your Mac: Catalan, Spanish, English, French, German o
 - Android and iOS `build` folders, Swift's `.build`, Rust's `target` and `.dart_tool`
 - The copies of themselves that Chrome, Brave and Edge leave in the temporary folder when they are not closed properly
 
-It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while. The Agents tab also lists what an agent started over a day ago and left running, such as scripts, small servers and headless browsers. Only you can stop those.
+It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while. The Agents tab also lists what an agent started over a day ago and left running, such as scripts, small servers and headless browsers. It also lists, without waiting a day, anything that has used more than 20% of a core for half an hour and has outlived whatever started it, and after 10 minutes any headless browser that keeps yours from opening: macOS takes it for the app, so clicking the icon opens no window. A button opens yours without stopping anything, and if someone is connected it says who. Only you can stop those, except for stuck headless browsers, which the autopilot also stops.
+
+In the same tab, "Using CPU now" shows what uses the most CPU on the whole Mac, which project or program it belongs to, and whether stopping it would be safe, delicate or dangerous. It is only to look at.
 
 ## What it never touches
 
@@ -25,7 +27,7 @@ It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have 
 - Anything stored in Git.
 - A project with a process working in it, or one you marked "Never touch".
 - The copy of any browser that is open.
-- Processes that are working or have someone connected.
+- Processes that are working or have someone connected, except stuck headless browsers nobody is using.
 
 ## What it only removes if you ask
 
@@ -40,6 +42,17 @@ Open a project to choose its folders one by one.
 
 Sizes are the space you would really get back: data shared with other folders is not counted. Its only connection: once a day it asks GitHub whether there is a new version, without sending anything about you, and you can turn that off in its menu.
 
+## Hidden files
+
+The "Hidden" tab lists what starts with a dot in your home folder and beside your projects: `.gradle`, `.npm`, `.ssh`… For each one it tells:
+
+- What it is: cache, keys, settings, data, a tool or a leftover.
+- Whether it can be deleted, and why. What Cosmorama does not know is never green, and neither is what a process is using.
+- Which processes are using it now, and which projects need it, with the proof: a lockfile, a Gradle version or a link. No project listed does not mean that none uses it.
+- Its size, measured once a day, and how much it has grown in 30 days.
+
+It is only for looking: nothing is deleted from there. It never reads what is inside a key, only file names.
+
 ## Autopilot
 
 <p align="center"><img src="assets/autopilot.png" width="860" alt="Projects as planets around a black hole"></p>
@@ -51,6 +64,7 @@ A switch in the window and in the menu bar, off by default. Every minute it chec
 - **Abandoned local EAS builds** in the temporary folder.
 - **Build output** of projects an agent worked on in the last 14 days. Never their `node_modules` or `Pods`.
 - **Forgotten Metro, servers, Gradle and Kotlin.**
+- **Stuck headless browsers**: for half an hour they have used CPU, or done nothing while keeping yours from opening, whatever started them is gone, nobody is connected and no agent is open in the project. If it cannot tell which project they belong to, only you can stop them.
 
 It leaves open sessions alone, as well as projects with an agent or process inside. If it cannot tell whose a folder is, only you can remove it. Undoing a clean-up also stops the autopilot.
 
@@ -86,6 +100,7 @@ Then drag `dist/Cosmorama.app` to Applications.
 ```bash
 A=dist/Cosmorama.app/Contents/MacOS/Cosmorama
 $A --report ~/projects                              # what it would do, touching nothing
+$A --hidden --sizes ~/projects                     # hidden files, touching nothing
 mkdir /tmp/cosmo-test && $A --selftest /tmp/cosmo-test
 ```
 

@@ -67,8 +67,8 @@ struct MainView: View {
                 Text(m.readyCount == 0 ? L("Cap projecte fa \(m.days) dies que no es toca.") : m.readyCount == 1 ? L("\(size(m.readyBytes)) en 1 projecte que fa \(m.days) dies o més que no toques.") : L("\(size(m.readyBytes)) en \(m.readyCount) projectes que fa \(m.days) dies o més que no toques.")).font(.system(size: 13)).foregroundStyle(soft).padding(.bottom, 12)
                 CleanButton(m: m); PilotCard(m: m, history: { tab = 3 }).padding(.top, 8); if let s = m.message { Text(s).font(.system(size: 12)).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true).padding(.top, 8) }
             }.padding(.horizontal, 18).padding(.top, 22).padding(.bottom, 14)
-            HStack(spacing: 4) { ForEach([(0, L("Projectes")), (1, L("Agents")), (3, L("Historial")), (2, L("Regles"))], id: \.0) { i, t in Button { tab = i } label: { Text(i == 1 && m.idleMemory > 0 ? "\(t) •" : t).font(.system(size: 13, weight: .semibold)).foregroundStyle(tab == i ? .white : soft).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).frame(height: 30).background(tab == i ? Color.white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.plain).spot("tab\(i)") } }.padding(3).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.horizontal, 18).padding(.bottom, 8)
-            ScrollViewReader { r in ScrollView { Group { if tab == 0 { list } else if tab == 1 { Processes(m: m) } else if tab == 3 { History(m: m) } else { Rules(m: m, choose: choose) } }.padding(.horizontal, 12).padding(.bottom, 16) }.onChange(of: m.selected) { _, s in if let s { tab = 0; withAnimation { r.scrollTo(s, anchor: .center) } } } }
+            HStack(spacing: 4) { ForEach([(0, L("Projectes")), (1, L("Agents")), (4, L("Ocults")), (3, L("Historial")), (2, L("Regles"))], id: \.0) { i, t in Button { tab = i } label: { Text(i == 1 && m.idleMemory > 0 ? "\(t) •" : t).font(.system(size: 13, weight: .semibold)).foregroundStyle(tab == i ? .white : soft).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).frame(height: 30).background(tab == i ? Color.white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.plain).spot("tab\(i)") } }.padding(3).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.horizontal, 18).padding(.bottom, 8)
+            ScrollViewReader { r in ScrollView { Group { if tab == 0 { list } else if tab == 1 { Processes(m: m) } else if tab == 3 { History(m: m) } else if tab == 4 { HiddenList(a: m.attic, m: m) } else { Rules(m: m, choose: choose) } }.padding(.horizontal, 12).padding(.bottom, 16) }.onChange(of: m.selected) { _, s in if let s { tab = 0; withAnimation { r.scrollTo(s, anchor: .center) } } } }
         }
     }
     private var list: some View { let l = m.shown, top = l.first.map(m.bytes) ?? 1; return LazyVStack(spacing: 2) { ForEach(l) { Row(m: m, p: $0, top: top).id($0.path) } } }
@@ -136,24 +136,36 @@ struct Processes: View {
             ForEach(m.agents) { a in HStack(spacing: 10) {
                 Image(systemName: a.codex ? "chevron.left.forwardslash.chevron.right" : "sparkle").font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background((a.asks ? amber : a.busy ? green : Color.white.opacity(0.14)).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) { Text(a.name).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(state(a)).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(1) }; Spacer(minLength: 0) }.padding(.horizontal, 8).padding(.vertical, 5) }
+            Text("Gasten CPU ara").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
+            Text("Només per mirar: aquí no s'atura res. L'etiqueta diu si seria perillós aturar-ho. Un 100 % és un nucli sencer.").font(.system(size: 11.5)).foregroundStyle(soft).padding(.horizontal, 8).fixedSize(horizontal: false, vertical: true)
+            if let l = m.busy { if l.isEmpty { Text("Ara mateix res no gasta gaire CPU.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }; ForEach(l) { hot($0) } } else { Loading(t: L("Mesurant la CPU…")) }
             Sounds(b: m.bell)
             Text("Processos").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
             if !m.looked { Loading(t: L("Buscant processos en marxa…")) } else if m.workers.allSatisfy(\.stale) { Text("Cap Metro, servidor, Gradle, Kotlin ni Watchman en marxa.").font(.system(size: 13)).foregroundStyle(soft).padding(8) }
             ForEach(m.workers.filter { !$0.stale }) { row($0) }
             if !m.stale.isEmpty {
                 Text("Obsolets").font(.system(size: 14, weight: .bold)).padding(.horizontal, 8).padding(.top, 10)
-                Text("Els va obrir un agent fa més d'un dia i encara corren. Només els pots aturar tu.").font(.system(size: 11.5)).foregroundStyle(soft).padding(.horizontal, 8).fixedSize(horizontal: false, vertical: true)
+                Text("Els va deixar un agent i encara corren, des de fa més d'un dia, gastant CPU sense parar o impedint obrir el teu navegador. El pilot només atura els navegadors sense finestra encallats. La resta, només tu.").font(.system(size: 11.5)).foregroundStyle(soft).padding(.horizontal, 8).fixedSize(horizontal: false, vertical: true)
                 ForEach(m.stale) { row($0) }
             }
-            Text("El temps de repòs es compta mentre Cosmorama és obert. No s'atura res que treballi o que tingui algú connectat.").font(.system(size: 11.5)).foregroundStyle(soft).padding(8).fixedSize(horizontal: false, vertical: true)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+            Text("El temps es compta mentre Cosmorama és obert. Res que treballi o que tingui algú connectat no s'atura sol, tret d'un navegador sense finestra encallat que ningú no fa servir.").font(.system(size: 11.5)).foregroundStyle(soft).padding(8).fixedSize(horizontal: false, vertical: true)
+        }.frame(maxWidth: .infinity, alignment: .leading).onAppear { m.measuring = true }.onDisappear { m.measuring = false }
     }
-    private func why(_ w: Worker) -> String { let s = w.gate.why ?? L("Oblidat fa \(Int(w.idle / 60)) min"), c = Int((w.cpu * 100).rounded()); return w.stale && c >= 5 ? L("\(s), \(c) % de CPU") : s }
+    private func hot(_ b: Busy) -> some View {
+        let c = b.risk == .safe ? green : b.risk == .care ? amber : Color(red: 1, green: 0.42, blue: 0.38)
+        let facts = [L("\(Int((b.cpu * 100).rounded())) % de CPU"), b.memory > 0 ? size(Int64(b.memory)) : nil, b.count > 1 ? L("\(b.count) processos") : nil, b.owner.map { L("de \($0)") }].compactMap { $0 }.joined(separator: " · ")
+        return HStack(spacing: 10) {
+            Image(systemName: b.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) { Text(b.name + (b.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true); Text(facts).font(.system(size: 11.5).monospacedDigit()).lineLimit(2).fixedSize(horizontal: false, vertical: true); Text(b.why).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+            Spacer(minLength: 4); Label(b.risk.label, systemImage: b.risk.icon).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(c).fixedSize()
+        }.padding(8).accessibilityElement(children: .combine)
+    }
+    private func why(_ w: Worker) -> String { let s = w.gate.why ?? L("Oblidat fa \(Int(w.idle / 60)) min"), c = Int((w.cpu * 100).rounded()); return c >= 5 ? L("\(s), \(c) % de CPU") : s }
     private func row(_ w: Worker) -> some View {
         HStack(spacing: 10) {
             Image(systemName: w.tool.icon).font(.system(size: 13, weight: .semibold)).frame(width: 30, height: 30).background(Heat.color(Int64(w.memory) * 4).gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) { Text(w.title + (w.project.map { " · \($0)" } ?? "")).font(.system(size: 13, weight: .semibold)).lineLimit(1); Text(sentences(L("\(size(Int64(w.memory))) de memòria."), why(w))).font(.system(size: 11.5)).foregroundStyle(soft).lineLimit(2) }
-            Spacer(); if w.gate.allowed { Small(m.forcing.contains(w.root) ? L("Força") : L("Atura")) { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8)
+            Spacer(); if let a = w.blocks { Small(L("Obre \(a)")) { m.open(a) }.spot("open-\(w.root.pid)") }; if w.gate.allowed { Small(m.forcing.contains(w.root) ? L("Força") : L("Atura")) { m.stop(w) }.spot("stop-\(w.root.pid)") } }.padding(8)
     }
 }
 
@@ -163,7 +175,7 @@ struct Rules: View {
     private func toggle(_ t: String, _ s: String, _ b: Binding<Bool>, _ n: String) -> some View { HStack { VStack(alignment: .leading, spacing: 1) { Text(t).font(.system(size: 13, weight: .medium)); Text(s).font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true) }; Spacer(); Toggle(t, isOn: b).labelsHidden().toggleStyle(.switch).controlSize(.small).tint(green).spot(n) } }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            head(L("Pilot automàtic")); Text("Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats. No toca mai una sessió oberta ni els node_modules dels projectes.").font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true)
+            head(L("Pilot automàtic")); Text("Cada minut treu el que els agents han deixat: carpetes de sessions tancades, worktrees sense res pendent, builds d'EAS abandonats i compilacions. També atura els processos oblidats i els navegadors sense finestra encallats. No toca mai una sessió oberta ni els node_modules dels projectes.").font(.system(size: 11.5)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true)
             HStack { Text("Espera des de l'últim canvi").font(.system(size: 13)); Spacer(); Picker("Espera", selection: $m.quiet) { ForEach([15, 60, 180, 720, 1440], id: \.self) { Text($0 < 60 ? L("\($0) min") : L("\($0 / 60) h")).tag($0) } }.labelsHidden().fixedSize() }
             head(L("Neteja sola"))
             toggle(L("Allibera espai"), m.readyBytes > 0 ? L("Si l'actives, ara trauria \(size(m.readyBytes)). Després, ho mira cada mitja hora.") : L("Ho mira cada mitja hora mentre l'app és oberta."), $m.autoDisk, "autoDisk"); toggle(L("Atura processos oblidats"), L("Metro, servidors, Gradle, Kotlin i Watchman en repòs."), $m.autoProcs, "autoProcs")
