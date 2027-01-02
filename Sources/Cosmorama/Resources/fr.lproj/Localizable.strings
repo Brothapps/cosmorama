@@ -103,7 +103,6 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "Le disque et la mémoire sont ceux de tout le Mac : ce que font les autres programmes compte aussi. L'historique est conservé 90 jours et ne quitte pas ce Mac.";
 "El navegador en fa un de nou en obrir-se" = "Le navigateur en refait un à l'ouverture";
 "El temps es compta mentre Cosmorama és obert. Res que treballi o que tingui algú connectat no s'atura sol, tret d'un navegador sense finestra encallat que ningú no fa servir." = "Le temps est compté tant que Cosmorama est ouvert. Rien de ce qui travaille ou a quelqu'un de connecté n'est arrêté automatiquement, sauf un navigateur sans fenêtre bloqué que personne n'utilise.";
-"Els va deixar un agent i encara corren, des de fa més d'un dia, gastant CPU sense parar o impedint obrir el teu navegador. El pilot només atura els navegadors sense finestra encallats. La resta, només tu." = "Un agent les a laissés et ils tournent encore, depuis plus d'un jour, en utilisant le processeur sans arrêt ou en empêchant votre navigateur de s'ouvrir. Le pilote automatique n'arrête que les navigateurs sans fenêtre bloqués. Le reste dépend de vous.";
 "En marxa fa %lld d %lld h" = "En cours depuis %lld j %lld h";
 "Gasta CPU sense parar fa %lld min" = "Utilise le processeur sans arrêt depuis %lld min";
 "En ús: %@" = "Utilisé par : %@";
@@ -154,7 +153,6 @@
 "La sessió s'acaba de tancar" = "La session vient de se fermer";
 "Memòria RAM" = "Mémoire (RAM)";
 "Memòria al disc (swap):" = "Mémoire sur disque (swap) :";
-"Metro, servidors, Gradle, Kotlin i Watchman en repòs." = "Metro, serveurs, Gradle, Kotlin et Watchman inactifs.";
 "Minimitza" = "Placer dans le Dock";
 "Minuts" = "Minutes";
 "Mira l'historial" = "Voir l'historique";
@@ -312,6 +310,9 @@
 "Mesurant %@… %lld %%" = "Mesure de %@… %lld %%";
 "Torna a mesurar" = "Mesurer à nouveau";
 "Buscant arxius ocults…" = "Recherche des fichiers cachés…";
+"Emulador d'Android" = "Émulateur Android";
+"Emulador de Firebase" = "Émulateur Firebase";
+"En marxa fa %lld min" = "En cours depuis %lld min";
 "Les mides es mesuren un cop al dia i no compten el que es comparteix amb altres carpetes. Si no surt cap projecte, no vol dir que cap no el faci servir. De les claus només se'n mira el nom." = "Les tailles sont mesurées une fois par jour, sans ce qui est partagé avec d'autres dossiers. L'absence de projet ne veut pas dire qu'aucun ne l'utilise. Des clés, seul le nom est lu.";
 "Ha canviat avui" = "Modifié aujourd'hui";
 "Ha canviat ahir" = "Modifié hier";
@@ -319,7 +320,11 @@
 "Ha crescut %@ en 30 dies" = "A grossi de %@ en 30 jours";
 "S'ha reduït %@ en 30 dies" = "A diminué de %@ en 30 jours";
 "En ús ara: %@" = "Utilisé en ce moment : %@";
+"Ja no tenen qui els va obrir: el que un agent va deixar fa més d'un dia, gasta CPU sense parar o impedeix obrir el teu navegador, i els emuladors i les proves d'Xcode de fa més de dues hores. El pilot només atura els navegadors sense finestra encallats. La resta, només tu." = "Ce qui les a lancés n'est plus là : ce qu'un agent a laissé depuis plus d'un jour, consomme du CPU sans arrêt ou empêche d'ouvrir votre navigateur, ainsi que les émulateurs et les tests Xcode de plus de deux heures. Le pilote automatique n'arrête que les navigateurs sans fenêtre bloqués. Le reste, vous seul.";
+"Metro, servidors, Gradle, Kotlin i Watchman en repòs, i ordres de consulta penjades." = "Metro, serveurs, Gradle, Kotlin et Watchman au repos, et commandes de consultation bloquées.";
 "Projectes: %@" = "Projets : %@";
 "Processos: %@" = "Processus : %@";
 "Projectes: no se sap" = "Projets : inconnus";
 "Mostra-ho al Finder" = "Afficher dans le Finder";
+"Ordre penjada" = "Commande bloquée";
+"Proves o compilació d'Xcode" = "Tests ou compilation Xcode";

@@ -103,7 +103,6 @@
 "El disc i la memòria són els de tot el Mac: també hi compta el que fan els altres programes. L'historial es guarda 90 dies i no surt d'aquest Mac." = "ディスクとメモリはMac全体の値なので、ほかのプログラムの動きも含まれます。履歴は90日間保存され、このMacの外に出ることはありません。";
 "El navegador en fa un de nou en obrir-se" = "ブラウザが次に開くときに作り直します";
 "El temps es compta mentre Cosmorama és obert. Res que treballi o que tingui algú connectat no s'atura sol, tret d'un navegador sense finestra encallat que ningú no fa servir." = "時間はCosmoramaが開いている間だけ数えます。動作中のものや接続があるものは自動では停止しません。ただし、誰も使っていない、固まったヘッドレスブラウザは例外です。";
-"Els va deixar un agent i encara corren, des de fa més d'un dia, gastant CPU sense parar o impedint obrir el teu navegador. El pilot només atura els navegadors sense finestra encallats. La resta, només tu." = "エージェントが残し、まだ動いているものです。1日以上動いているか、CPUを使い続けているか、ブラウザが開くのを妨げています。オートパイロットが停止するのは、固まったヘッドレスブラウザだけです。それ以外を停止できるのはあなただけです。";
 "En marxa fa %lld d %lld h" = "%lld日%lld時間前から実行中";
 "Gasta CPU sense parar fa %lld min" = "%lld分間CPUを使い続けています";
 "En ús: %@" = "使用中: %@";
@@ -154,7 +153,6 @@
 "La sessió s'acaba de tancar" = "セッションは終了したばかりです";
 "Memòria RAM" = "メモリ（RAM）";
 "Memòria al disc (swap):" = "ディスク上のメモリ（スワップ）:";
-"Metro, servidors, Gradle, Kotlin i Watchman en repòs." = "待機中のMetro、サーバ、Gradle、Kotlin、Watchman。";
 "Minimitza" = "しまう";
 "Minuts" = "分";
 "Mira l'historial" = "履歴を見る";
@@ -312,6 +310,9 @@
 "Mesurant %@… %lld %%" = "%@を計測中… %lld%%";
 "Torna a mesurar" = "再計測";
 "Buscant arxius ocults…" = "不可視ファイルを検索中…";
+"Emulador d'Android" = "Androidエミュレータ";
+"Emulador de Firebase" = "Firebaseエミュレータ";
+"En marxa fa %lld min" = "%lld分前から実行中";
 "Les mides es mesuren un cop al dia i no compten el que es comparteix amb altres carpetes. Si no surt cap projecte, no vol dir que cap no el faci servir. De les claus només se'n mira el nom." = "サイズは1日1回計測し、ほかのフォルダと共有している分は含みません。プロジェクトが表示されなくても、使われていないとは限りません。鍵は名前だけを見ます。";
 "Ha canviat avui" = "今日変更";
 "Ha canviat ahir" = "昨日変更";
@@ -319,7 +320,11 @@
 "Ha crescut %@ en 30 dies" = "30日間で%@増加";
 "S'ha reduït %@ en 30 dies" = "30日間で%@減少";
 "En ús ara: %@" = "使用中: %@";
+"Ja no tenen qui els va obrir: el que un agent va deixar fa més d'un dia, gasta CPU sense parar o impedeix obrir el teu navegador, i els emuladors i les proves d'Xcode de fa més de dues hores. El pilot només atura els navegadors sense finestra encallats. La resta, només tu." = "起動元がすでにないプロセスです。エージェントが1日以上前に残したもの、CPUを使い続けているもの、ブラウザが開くのを妨げているもの、2時間以上前のエミュレータとXcodeのテストが含まれます。オートパイロットが停止するのは、固まったヘッドレスブラウザだけです。それ以外を停止できるのはあなただけです。";
+"Metro, servidors, Gradle, Kotlin i Watchman en repòs, i ordres de consulta penjades." = "待機中のMetro、サーバ、Gradle、Kotlin、Watchmanと、固まった照会コマンド。";
 "Projectes: %@" = "プロジェクト: %@";
 "Processos: %@" = "プロセス: %@";
 "Projectes: no se sap" = "プロジェクト: 不明";
 "Mostra-ho al Finder" = "Finderに表示";
+"Ordre penjada" = "固まったコマンド";
+"Proves o compilació d'Xcode" = "Xcodeのテストまたはビルド";

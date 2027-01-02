@@ -17,7 +17,9 @@ Segueix l'idioma del Mac: català, castellà, anglès, francès, alemany o japon
 - Les carpetes `build` d'Android i d'iOS, `.build` de Swift, `target` de Rust i `.dart_tool`
 - Els clons que Chrome, Brave i Edge deixen a la carpeta temporal quan es tanquen malament
 
-També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res. La pestanya «Agents» també llista el que un agent va obrir fa més d'un dia i ha deixat en marxa, com ara scripts, servidors petits i navegadors sense finestra. També hi surt, sense esperar un dia, el que fa mitja hora que gasta més d'un 20 % d'un nucli i ja no té qui ho va obrir, i al cap de 10 minuts els navegadors sense finestra que impedeixen obrir el teu: macOS els pren per l'app i, en clicar la icona, no s'obre cap finestra. Un botó obre el teu sense aturar res, i si hi ha algú connectat diu qui és. Tot això només ho pots aturar tu, tret dels navegadors sense finestra encallats, que també els atura el pilot automàtic.
+També pot aturar Metro, servidors web, Gradle, Kotlin i Watchman quan fa estona que no fan res. La pestanya «Agents» també llista el que un agent va obrir fa més d'un dia i ha deixat en marxa, com ara scripts, servidors petits i navegadors sense finestra. També hi surt, sense esperar un dia, el que fa mitja hora que gasta més d'un 20 % d'un nucli i ja no té qui ho va obrir, i al cap de 10 minuts els navegadors sense finestra que impedeixen obrir el teu: macOS els pren per l'app i, en clicar la icona, no s'obre cap finestra. Un botó obre el teu sense aturar res, i si hi ha algú connectat diu qui és. Al cap de dues hores també hi surten els emuladors de Firebase i d'Android i les proves d'Xcode que ja no tenen qui els va obrir. Tot això només ho pots aturar tu, tret dels navegadors sense finestra encallats, que també els atura el pilot automàtic.
+
+Una ordre que només consulta, com `simctl list` o `adb devices`, i que fa 10 minuts que no fa res, es dona per oblidada: la pots aturar tu, el pilot o «Atura processos oblidats».
 
 A la mateixa pestanya, «Gasten CPU ara» mostra què gasta més CPU a tot el Mac, de quin projecte o programa és i si seria segur, delicat o perillós aturar-ho. És només per mirar.
 
@@ -63,7 +65,7 @@ Un interruptor, a la finestra i a la barra de menús, que ve apagat. Cada minut 
 - **Worktrees a `.claude/worktrees`**, només si no hi ha res sense desar, tots els commits són en alguna branca i no hi ha fitxers propis fora de Git. Les branques es queden.
 - **Builds locals d'EAS abandonats** a la carpeta temporal.
 - **Compilacions** dels projectes on hi ha treballat algun agent en els últims 14 dies. Mai els seus `node_modules` ni `Pods`.
-- **Metro, servidors, Gradle i Kotlin** oblidats.
+- **Metro, servidors, Gradle i Kotlin** oblidats, i **ordres de consulta penjades**.
 - **Navegadors sense finestra encallats**: fa mitja hora que gasten CPU, o que no fan res i impedeixen obrir el teu, el programa que els va obrir ja no hi és, no hi ha ningú connectat i cap agent obert al projecte. Si no se sap de quin projecte són, només els pots aturar tu.
 
 No toca les sessions obertes ni els projectes amb un agent o un procés a dins. Si no se sap de qui és una carpeta, només la pots treure tu. Desfer una neteja també atura el pilot. L'espera d'una hora es pot canviar a «Regles».

@@ -8,9 +8,9 @@ struct Proc: Equatable {
     var ends: Set<UInt16> = [], callers: Set<UInt16> = []
     var name: String { (path as NSString).lastPathComponent }
 }
-enum Tool: String, CaseIterable, Codable { case metro, server, gradle, kotlin, watchman, chrome, script
-    var label: String { switch self { case .metro: "Metro"; case .server: L("Servidor web"); case .gradle: "Gradle"; case .kotlin: "Kotlin"; case .watchman: "Watchman"; case .chrome: L("Chrome sense finestra"); case .script: L("Ordre d'un agent") } }
-    var icon: String { switch self { case .metro: "bolt.fill"; case .server: "globe"; case .gradle: "hammer.fill"; case .kotlin: "k.square.fill"; case .watchman: "eye.fill"; case .chrome: "macwindow"; case .script: "terminal.fill" } }
+enum Tool: String, CaseIterable, Codable { case metro, server, gradle, kotlin, watchman, chrome, script, firebase, android, xcode, query
+    var label: String { switch self { case .metro: "Metro"; case .server: L("Servidor web"); case .gradle: "Gradle"; case .kotlin: "Kotlin"; case .watchman: "Watchman"; case .chrome: L("Chrome sense finestra"); case .script: L("Ordre d'un agent"); case .firebase: L("Emulador de Firebase"); case .android: L("Emulador d'Android"); case .xcode: L("Proves o compilació d'Xcode"); case .query: L("Ordre penjada") } }
+    var icon: String { switch self { case .metro: "bolt.fill"; case .server: "globe"; case .gradle: "hammer.fill"; case .kotlin: "k.square.fill"; case .watchman: "eye.fill"; case .chrome: "macwindow"; case .script: "terminal.fill"; case .firebase: "flame.fill"; case .android: "iphone.gen3"; case .xcode: "checkmark.seal.fill"; case .query: "hourglass" } }
 }
 /// A development process with all its children.
 struct Worker: Identifiable, Equatable { let root: Proc.ID, tool: Tool, project: String?, memory: UInt64, idle: TimeInterval, gate: Gate; var id: Proc.ID { root }
@@ -137,7 +137,7 @@ struct Activity {
     private static func homes(_ p: Proc, _ roots: [String]) -> Set<String> { Set(([p.cwd ?? ""] + p.args.map { a in a.hasPrefix("-") ? String(a.drop { $0 != "=" }.dropFirst()) : a }).compactMap { project($0, roots) }) }
     func idle(_ i: Proc.ID, now: Date = Date()) -> TimeInterval { seen[i].map { now.timeIntervalSince($0.active) } ?? 0 }
 
-    func workers(_ ps: [Proc], roots: [String], minutes: Int, agents: [Agent] = [], kept: Set<String> = [], now: Date = Date()) -> [Worker] {
+    func workers(_ ps: [Proc], roots: [String], minutes: Int, agents: [Agent] = [], kept: Set<String> = [], turns: Turns = Turns(), now: Date = Date()) -> [Worker] {
         let kids = Dictionary(grouping: ps, by: \.ppid), by = Dictionary(ps.map { ($0.id.pid, $0) }, uniquingKeysWith: { a, _ in a }); var out: [Worker] = []
         for p in ps { guard let t = Procs.tool(p) else { continue }
             if let q = by[p.ppid], Procs.tool(q) == t { continue }                                                            // the parent already stands for both
@@ -154,16 +154,24 @@ struct Activity {
             else { g = .ready }
             out.append(Worker(root: p.id, tool: t, project: project, memory: family.reduce(0) { $0 + $1.memory }, idle: quiet, gate: g, cpu: load(family)))
         }
-        for p in ps { let boss = by[p.ppid], burnt = hot[p.id].map { now.timeIntervalSince($0) } ?? 0; guard let t = Stale.tool(p, parent: boss, hot: burnt, now: now) else { continue }
+        for p in ps { let boss = by[p.ppid], burnt = hot[p.id].map { now.timeIntervalSince($0) } ?? 0; let lived = now.timeIntervalSince1970 - Double(p.id.start) / 1e6
+            if let q = Left.query(p) {
+                guard lived >= Left.hung, boss.flatMap(Left.query) == nil else { continue }
+                let f = Self.family(p, kids), rest = f.map { idle($0.id, now: now) }.min() ?? 0, place = p.cwd ?? "", root = roots.first { place.hasPrefix($0 + "/") }
+                out.append(Worker(root: p.id, tool: .query, project: root.map { String(place.dropFirst($0.count + 1).prefix { $0 != "/" }) }, memory: f.reduce(0) { $0 + $1.memory }, idle: rest, gate: rest >= Left.hung ? .ready : .ask(L("En marxa fa \(Int(lived / 60)) min")), family: f.dropFirst().map(\.id), name: q, cpu: load(f)))
+                continue
+            }
+            let left = Left.tool(p); if let left, lived < Left.age || turns.hold(left, p) { continue }
+            guard let t = left ?? Stale.tool(p, parent: boss, hot: burnt, now: now) else { continue }
             let family = Self.family(p, kids), burning = burnt >= Stale.burning, blocks = Stale.blocks(p), rest = family.map { idle($0.id, now: now) }.min() ?? 0, clients = family.contains { $0.clients > 0 }
             let place = p.cwd ?? "", root = roots.first { place.hasPrefix($0 + "/") }, project = root.map { String(place.dropFirst($0.count + 1).prefix { $0 != "/" }) }, h = Int(now.timeIntervalSince1970 - Double(p.id.start) / 1e6) / 3600
             let old = blocks.map { L("Impedeix obrir \($0)") } ?? (burning ? L("Gasta CPU sense parar fa \(Int(burnt / 60)) min") : L("En marxa fa \(h / 24) d \(h % 24) h"))
             let homes = Self.homes(p, roots), stuck = t == .chrome && (burning || (blocks != nil && rest >= Stale.resting)) && !clients && project != nil && homes.allSatisfy { !kept.contains($0) && Agents.at($0, agents) == nil }
             let g: Gate
-            if clients && t != .chrome { g = .no(L("Hi ha algú connectat")) }
-            else if clients { g = .ask(Self.caller(family, ps, by, roots).map { L("\(old), i hi està connectat \($0)") } ?? L("\(old), i hi ha algú connectat")) }
+            if clients && t != .chrome && t != .android && t != .xcode { g = .no(L("Hi ha algú connectat")) }
+            else if clients && t == .chrome { g = .ask(Self.caller(family, ps, by, roots).map { L("\(old), i hi està connectat \($0)") } ?? L("\(old), i hi ha algú connectat")) }
             else { g = .ask(boss.map(Agents.isClaude) == true ? L("\(old), dins d'una sessió oberta") : old) }
-            out.append(Worker(root: p.id, tool: t, project: project, memory: family.reduce(0) { $0 + $1.memory }, idle: rest, gate: g, stale: true, family: family.dropFirst().map(\.id), name: Stale.name(p), cpu: load(family), stuck: stuck, blocks: blocks))
+            out.append(Worker(root: p.id, tool: t, project: project, memory: family.reduce(0) { $0 + $1.memory }, idle: rest, gate: g, stale: true, family: family.dropFirst().map(\.id), name: left == nil ? Stale.name(p) : nil, cpu: load(family), stuck: stuck, blocks: blocks))
         }
         return out.sorted { $0.memory > $1.memory }
     }

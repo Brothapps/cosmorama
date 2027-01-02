@@ -103,7 +103,7 @@ import SwiftUI
     func look() {
         let f = processes; let r = roots, m = minutes, ag = agents, kept = locked, d = disk, measure = measuring && watched; var a = activity, mt = meter
         Task { see(await Task.detached(priority: .utility) { Health.read(d) }.value) }
-        Task { let (w, b, h, hot, mt2) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, [Agent], [Busy]?, Meter) in let ps = f(), live = Agents.live(ps); a.note(ps); let w = a.workers(ps, roots: r, minutes: m, agents: ag + live, kept: kept); var hot: [Busy]?
+        Task { let (w, b, h, hot, mt2) = await Task.detached(priority: .utility) { () -> ([Worker], Activity, [Agent], [Busy]?, Meter) in let ps = f(), live = Agents.live(ps); a.note(ps); let w = a.workers(ps, roots: r, minutes: m, agents: ag + live, kept: kept, turns: Turns.now()); var hot: [Busy]?
                 if measure { let raws = Self.testing ? [] : Meter.read(); hot = mt.rates(raws).map { Meter.list(raws, $0, ps, workers: w, roots: r, agents: live) } }; return (w, a, live, hot, mt) }.value
             if measure, measuring { meter = mt2; if let hot, busy != hot { busy = hot } }
             // The full look at the disk can take minutes: agents do not wait for it

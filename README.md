@@ -17,7 +17,9 @@ It follows the language of your Mac: Catalan, Spanish, English, French, German o
 - Android and iOS `build` folders, Swift's `.build`, Rust's `target` and `.dart_tool`
 - The copies of themselves that Chrome, Brave and Edge leave in the temporary folder when they are not closed properly
 
-It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while. The Agents tab also lists what an agent started over a day ago and left running, such as scripts, small servers and headless browsers. It also lists, without waiting a day, anything that has used more than 20% of a core for half an hour and has outlived whatever started it, and after 10 minutes any headless browser that keeps yours from opening: macOS takes it for the app, so clicking the icon opens no window. A button opens yours without stopping anything, and if someone is connected it says who. Only you can stop those, except for stuck headless browsers, which the autopilot also stops.
+It can also stop Metro, web servers, Gradle, Kotlin and Watchman once they have been idle for a while. The Agents tab also lists what an agent started over a day ago and left running, such as scripts, small servers and headless browsers. It also lists, without waiting a day, anything that has used more than 20% of a core for half an hour and has outlived whatever started it, and after 10 minutes any headless browser that keeps yours from opening: macOS takes it for the app, so clicking the icon opens no window. A button opens yours without stopping anything, and if someone is connected it says who. After two hours it also lists Firebase and Android emulators and Xcode tests that have outlived whatever started them. Only you can stop those, except for stuck headless browsers, which the autopilot also stops.
+
+A command that only looks something up, such as `simctl list` or `adb devices`, and has done nothing for 10 minutes counts as forgotten: you, the autopilot or "Stop forgotten processes" can stop it.
 
 In the same tab, "Using CPU now" shows what uses the most CPU on the whole Mac, which project or program it belongs to, and whether stopping it would be safe, delicate or dangerous. It is only to look at.
 
@@ -63,7 +65,7 @@ A switch in the window and in the menu bar, off by default. Every minute it chec
 - **Worktrees in `.claude/worktrees`**, only if nothing is unsaved, every commit is in some branch and there are no files of your own outside Git. Branches stay.
 - **Abandoned local EAS builds** in the temporary folder.
 - **Build output** of projects an agent worked on in the last 14 days. Never their `node_modules` or `Pods`.
-- **Forgotten Metro, servers, Gradle and Kotlin.**
+- **Forgotten Metro, servers, Gradle and Kotlin, and hung lookup commands.**
 - **Stuck headless browsers**: for half an hour they have used CPU, or done nothing while keeping yours from opening, whatever started them is gone, nobody is connected and no agent is open in the project. If it cannot tell which project they belong to, only you can stop them.
 
 It leaves open sessions alone, as well as projects with an agent or process inside. If it cannot tell whose a folder is, only you can remove it. Undoing a clean-up also stops the autopilot.

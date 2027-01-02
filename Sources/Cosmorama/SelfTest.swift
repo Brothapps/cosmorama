@@ -23,7 +23,7 @@ import SwiftUI
     private func standing(_ p: String) -> Process { let q = Process(); q.executableURL = URL(fileURLWithPath: "/bin/sleep"); q.arguments = ["60"]; q.currentDirectoryURL = URL(fileURLWithPath: w + "/" + p); try? q.run(); return q }
 
     private func done() async { await wait(0.15); var k = 0; while d.model.working && k < 100 { await wait(0.1); k += 1 }; await wait(0.15) }
-    private func rules() {
+    private func rules() { Self.leftovers { self.check($0, $1) }
         do { var b = Bells(), t = Date(); func at(_ s: Double, _ m: Bells.Mood?) -> Set<Bells.Ring> { t += s; return b.hear(m.map { ["a": $0] } ?? [:], at: t) }
             check(at(0, .idle).isEmpty && at(9, .idle).isEmpty, "no sound for what was already so"); check(at(2, .working).isEmpty && at(2, .idle).isEmpty && at(2, .idle) == [.done] && at(2, .idle).isEmpty, "one sound when it finishes")
             check(at(2, .working).isEmpty && at(1, .idle).isEmpty && at(1, .working).isEmpty && at(9, .background).isEmpty && at(9, .background).isEmpty && at(2, .idle).isEmpty && at(2, .idle) == [.done], "none for a short rest or while something runs behind")
